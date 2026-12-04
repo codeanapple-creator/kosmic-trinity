@@ -35,7 +35,7 @@ export default function RoadMap() {
           </ul>
 
           <p className="mt-8 text-sm text-foreground/75 leading-relaxed max-w-lg">
-            A personalised Astrology and Tarot guide from the three sisters of Kosmic Trinity, read for your chart and your cards alone.
+            A personalised Astrology and Tarot guide from Kosmic Trinity, read for your chart and your cards alone.
           </p>
 
           <ol className="mt-8 grid sm:grid-cols-2 gap-px bg-primary/20 border border-primary/20">

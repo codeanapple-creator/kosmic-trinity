@@ -7,6 +7,7 @@ import razorpayRouter from "./razorpay.js";
 import ccavenueRouter from "./ccavenue.js";
 import adminRouter from "./admin.js";
 import navratriRouter from "./navratri.js";
+import roadmapRouter from "./roadmap.js";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(razorpayRouter);
 router.use(ccavenueRouter);
 router.use(adminRouter);
 router.use(navratriRouter);
+router.use(roadmapRouter);
 
 export default router;

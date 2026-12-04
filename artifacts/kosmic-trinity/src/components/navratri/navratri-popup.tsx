@@ -8,7 +8,7 @@ import { NavratriDetails } from "./navratri-details";
 import { EnrollmentForm } from "./enrollment-form";
 import { Mandala } from "./mandala";
 
-const EXCLUDED = ["/admin", "/navratri", "/booking/success", "/thank-you", "/booking-confirmed"];
+const EXCLUDED = ["/admin", "/navratri", "/booking/success", "/thank-you", "/booking-confirmed", "/2027-road-map"];
 const isExcluded = (p: string) => EXCLUDED.some((x) => p === x || p.startsWith(x + "/"));
 
 function PopupBody({ onClose }: { onClose: () => void }) {

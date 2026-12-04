@@ -38,12 +38,18 @@ function statusBadge(status: string) {
     pending_birth_details: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
     birth_details_submitted: "bg-blue-500/10 text-blue-400 border-blue-500/20",
     confirmed: "bg-green-500/10 text-green-400 border-green-500/20",
+    pdf_pending: "bg-primary/10 text-primary border-primary/30",
+    pending_payment: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
+    payment_failed: "bg-red-500/10 text-red-400 border-red-500/20",
     cancelled: "bg-red-500/10 text-red-400 border-red-500/20",
   };
   const label: Record<string, string> = {
     pending_birth_details: "Pending Details",
     birth_details_submitted: "Details Received",
     confirmed: "Confirmed",
+    pdf_pending: "PDF to prepare",
+    pending_payment: "Awaiting payment",
+    payment_failed: "Payment failed",
     cancelled: "Cancelled",
   };
   const cls = map[status] ?? "bg-muted text-muted-foreground border-border";
@@ -167,7 +173,7 @@ export default function AdminBookings() {
     total: bookings.length,
     confirmed: bookings.filter((b) => b.bookingStatus === "confirmed").length,
     pending: bookings.filter((b) => b.bookingStatus === "pending_birth_details").length,
-    noCalendar: bookings.filter((b) => b.dateOfBirth && !b.googleCalendarEventLink).length,
+    noCalendar: bookings.filter((b) => !b.orderId.startsWith("RM27-") && b.dateOfBirth && !b.googleCalendarEventLink).length,
   };
 
   return (
@@ -235,7 +241,9 @@ export default function AdminBookings() {
                       ) : <span className="text-muted-foreground text-xs">Not yet</span>}
                     </td>
                     <td className="px-4 py-3">
-                      {b.googleCalendarEventLink ? (
+                      {b.orderId.startsWith("RM27-") ? (
+                        <span className="text-muted-foreground text-xs">PDF · No appointment</span>
+                      ) : b.googleCalendarEventLink ? (
                         <a href={b.googleCalendarEventLink} target="_blank" rel="noopener noreferrer"
                           className="flex items-center gap-1 text-primary text-xs hover:underline">
                           View <ExternalLink size={10} />
@@ -253,15 +261,15 @@ export default function AdminBookings() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2 flex-wrap">
                         {/* Set session time */}
-                        <button
+                        {!b.orderId.startsWith("RM27-") && <button
                           title="Set session time"
                           onClick={() => { setSelectedBooking(b); setSessionForm({ sessionDate: "", sessionDuration: String(b.sessionDuration ?? 60), sessionTimezone: b.sessionTimezone ?? "Asia/Kolkata" }); }}
                           className="p-1.5 rounded border border-border hover:border-primary/50 text-muted-foreground hover:text-primary transition-colors"
                         >
                           <CalendarClock size={13} />
-                        </button>
+                        </button>}
                         {/* Retry calendar */}
-                        {b.dateOfBirth && !b.googleCalendarEventLink && (
+                        {!b.orderId.startsWith("RM27-") && b.dateOfBirth && !b.googleCalendarEventLink && (
                           <button
                             title="Retry calendar"
                             disabled={actionLoading[b.bookingId + "/retry-calendar"]}
@@ -274,7 +282,7 @@ export default function AdminBookings() {
                         {/* Resend email */}
                         <button
                           title="Resend confirmation email"
-                          disabled={actionLoading[b.bookingId + "/resend-email"]}
+                          disabled={actionLoading[b.bookingId + "/resend-email"] || (b.orderId.startsWith("RM27-") && b.paymentStatus !== "SUCCESS")}
                           onClick={() => doAction(b.bookingId, "/resend-email")}
                           className="p-1.5 rounded border border-border hover:border-primary/50 text-muted-foreground hover:text-primary transition-colors disabled:opacity-40"
                         >

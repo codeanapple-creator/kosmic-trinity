@@ -5,6 +5,59 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface RoadmapOffer {
+  productId: string;
+  productName: string;
+  year: number;
+  amountPaise: number;
+  currency: string;
+  format: string;
+}
+
+export interface RoadmapInput {
+  /**
+   * @minLength 2
+   * @maxLength 100
+   */
+  clientName: string;
+  /** @maxLength 254 */
+  clientEmail: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  dateOfBirth: string;
+  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
+  birthTime: string;
+  /**
+   * @minLength 2
+   * @maxLength 300
+   */
+  birthPlace: string;
+}
+
+export interface RoadmapPayment {
+  encryptedData: string;
+  accessCode: string;
+  ccavenueUrl: string;
+  orderId: string;
+  amountPaise: number;
+  currency: string;
+}
+
+export type RoadmapOrderStatus =
+  (typeof RoadmapOrderStatus)[keyof typeof RoadmapOrderStatus];
+
+export const RoadmapOrderStatus = {
+  pending: "pending",
+  paid: "paid",
+  failed: "failed",
+} as const;
+
+export interface RoadmapOrder {
+  status: RoadmapOrderStatus;
+  productName: string;
+  amountPaise: number;
+  currency: string;
+}
+
 export interface NavratriOffer {
   eventId: string;
   eventName: string;

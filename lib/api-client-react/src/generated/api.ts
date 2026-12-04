@@ -25,6 +25,10 @@ import type {
   NavratriOffer,
   NavratriPayment,
   NavratriQuote,
+  RoadmapInput,
+  RoadmapOffer,
+  RoadmapOrder,
+  RoadmapPayment,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -35,6 +39,255 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+export const getGetRoadmapOfferUrl = () => {
+  return `/api/roadmap/offer`;
+};
+
+/**
+ * @summary The personalised 2027 Road Map PDF offer
+ */
+export const getRoadmapOffer = async (
+  options?: RequestInit,
+): Promise<RoadmapOffer> => {
+  return customFetch<RoadmapOffer>(getGetRoadmapOfferUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetRoadmapOfferQueryKey = () => {
+  return [`/api/roadmap/offer`] as const;
+};
+
+export const getGetRoadmapOfferQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRoadmapOffer>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getRoadmapOffer>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetRoadmapOfferQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRoadmapOffer>>> = ({
+    signal,
+  }) => getRoadmapOffer({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getRoadmapOffer>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetRoadmapOfferQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getRoadmapOffer>>
+>;
+export type GetRoadmapOfferQueryError = ErrorType<unknown>;
+
+/**
+ * @summary The personalised 2027 Road Map PDF offer
+ */
+
+export function useGetRoadmapOffer<
+  TData = Awaited<ReturnType<typeof getRoadmapOffer>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getRoadmapOffer>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetRoadmapOfferQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getInitiateRoadmapUrl = () => {
+  return `/api/roadmap/initiate`;
+};
+
+/**
+ * @summary Save birth details and start the fixed-price PDF checkout
+ */
+export const initiateRoadmap = async (
+  roadmapInput: RoadmapInput,
+  options?: RequestInit,
+): Promise<RoadmapPayment> => {
+  return customFetch<RoadmapPayment>(getInitiateRoadmapUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(roadmapInput),
+  });
+};
+
+export const getInitiateRoadmapMutationOptions = <
+  TError = ErrorType<NavratriError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof initiateRoadmap>>,
+    TError,
+    { data: BodyType<RoadmapInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof initiateRoadmap>>,
+  TError,
+  { data: BodyType<RoadmapInput> },
+  TContext
+> => {
+  const mutationKey = ["initiateRoadmap"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof initiateRoadmap>>,
+    { data: BodyType<RoadmapInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return initiateRoadmap(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type InitiateRoadmapMutationResult = NonNullable<
+  Awaited<ReturnType<typeof initiateRoadmap>>
+>;
+export type InitiateRoadmapMutationBody = BodyType<RoadmapInput>;
+export type InitiateRoadmapMutationError = ErrorType<NavratriError>;
+
+/**
+ * @summary Save birth details and start the fixed-price PDF checkout
+ */
+export const useInitiateRoadmap = <
+  TError = ErrorType<NavratriError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof initiateRoadmap>>,
+    TError,
+    { data: BodyType<RoadmapInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof initiateRoadmap>>,
+  TError,
+  { data: BodyType<RoadmapInput> },
+  TContext
+> => {
+  return useMutation(getInitiateRoadmapMutationOptions(options));
+};
+
+export const getGetRoadmapOrderUrl = (orderId: string) => {
+  return `/api/roadmap/orders/${orderId}`;
+};
+
+/**
+ * @summary Payment status without exposing personal or birth details
+ */
+export const getRoadmapOrder = async (
+  orderId: string,
+  options?: RequestInit,
+): Promise<RoadmapOrder> => {
+  return customFetch<RoadmapOrder>(getGetRoadmapOrderUrl(orderId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetRoadmapOrderQueryKey = (orderId: string) => {
+  return [`/api/roadmap/orders/${orderId}`] as const;
+};
+
+export const getGetRoadmapOrderQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRoadmapOrder>>,
+  TError = ErrorType<NavratriError>,
+>(
+  orderId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getRoadmapOrder>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetRoadmapOrderQueryKey(orderId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRoadmapOrder>>> = ({
+    signal,
+  }) => getRoadmapOrder(orderId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!orderId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getRoadmapOrder>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetRoadmapOrderQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getRoadmapOrder>>
+>;
+export type GetRoadmapOrderQueryError = ErrorType<NavratriError>;
+
+/**
+ * @summary Payment status without exposing personal or birth details
+ */
+
+export function useGetRoadmapOrder<
+  TData = Awaited<ReturnType<typeof getRoadmapOrder>>,
+  TError = ErrorType<NavratriError>,
+>(
+  orderId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getRoadmapOrder>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetRoadmapOrderQueryOptions(orderId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 export const getGetNavratriOfferUrl = () => {
   return `/api/navratri/offer`;

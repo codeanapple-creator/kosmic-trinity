@@ -11,6 +11,78 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /roadmap/offer:
+    get:
+      operationId: getRoadmapOffer
+      tags: [roadmap]
+      summary: The personalised 2027 Road Map PDF offer
+      responses:
+        "200":
+          description: Program and fixed price
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoadmapOffer"
+  /roadmap/initiate:
+    post:
+      operationId: initiateRoadmap
+      tags: [roadmap]
+      summary: Save birth details and start the fixed-price PDF checkout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoadmapInput"
+      responses:
+        "200":
+          description: CCAvenue handoff
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoadmapPayment"
+        "400":
+          description: Invalid customer or birth details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NavratriError"
+        "503":
+          description: Checkout temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NavratriError"
+  /roadmap/orders/{orderId}:
+    get:
+      operationId: getRoadmapOrder
+      tags: [roadmap]
+      summary: Payment status without exposing personal or birth details
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Saved payment status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoadmapOrder"
+        "404":
+          description: Unknown reference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NavratriError"
+        "503":
+          description: Status temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NavratriError"
   /navratri/offer:
     get:
       operationId: getNavratriOffer
@@ -128,6 +200,43 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    RoadmapOffer:
+      type: object
+      required: [productId, productName, year, amountPaise, currency, format]
+      properties:
+        productId: { type: string }
+        productName: { type: string }
+        year: { type: integer }
+        amountPaise: { type: integer }
+        currency: { type: string }
+        format: { type: string }
+    RoadmapInput:
+      type: object
+      required: [clientName, clientEmail, dateOfBirth, birthTime, birthPlace]
+      properties:
+        clientName: { type: string, minLength: 2, maxLength: 100 }
+        clientEmail: { type: string, format: email, maxLength: 254 }
+        dateOfBirth: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        birthTime: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        birthPlace: { type: string, minLength: 2, maxLength: 300 }
+    RoadmapPayment:
+      type: object
+      required: [encryptedData, accessCode, ccavenueUrl, orderId, amountPaise, currency]
+      properties:
+        encryptedData: { type: string }
+        accessCode: { type: string }
+        ccavenueUrl: { type: string }
+        orderId: { type: string }
+        amountPaise: { type: integer }
+        currency: { type: string }
+    RoadmapOrder:
+      type: object
+      required: [status, productName, amountPaise, currency]
+      properties:
+        status: { type: string, enum: [pending, paid, failed] }
+        productName: { type: string }
+        amountPaise: { type: integer }
+        currency: { type: string }
     NavratriOffer:
       type: object
       required: [eventId, eventName, startDate, endDate, amountPaise, currency, registrationOpen]

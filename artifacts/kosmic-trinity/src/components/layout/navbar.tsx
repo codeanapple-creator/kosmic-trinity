@@ -18,6 +18,9 @@ const navLinks = [
   { href: "/triveni", label: "Triveni" },
 ];
 
+const roadMapLink = { href: "/2027-road-map", label: "2027 Road Map" };
+const isRoadMap = (p: string) => p === roadMapLink.href || p.startsWith(roadMapLink.href + "/");
+
 export function Navbar() {
   const [location] = useLocation();
   const { activeOverlay, toggleOverlay, closeOverlay } = useOverlay();
@@ -87,14 +90,14 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-6">
+          <nav className="hidden lg:flex items-center gap-3 xl:gap-5">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 data-testid={`link-nav-${link.label.toLowerCase().replace(/\s+/g, "-")}`}
                 className={cn(
-                  "text-sm uppercase tracking-wider font-medium transition-colors hover:text-primary relative group py-2",
+                  "text-[11px] xl:text-[13px] uppercase tracking-wider font-medium whitespace-nowrap transition-colors hover:text-primary relative group py-2",
                   location === link.href ? "text-primary" : "text-foreground/80"
                 )}
               >
@@ -104,6 +107,16 @@ export function Navbar() {
                 )}
               </Link>
             ))}
+            <Link
+              href={roadMapLink.href}
+              data-testid="link-nav-2027-road-map"
+              className={cn(
+                "ml-1 whitespace-nowrap text-[11px] xl:text-[13px] uppercase tracking-wider font-medium px-3 py-1.5 border rounded-full transition-all duration-300 hover:bg-primary hover:text-primary-foreground",
+                isRoadMap(location) ? "bg-primary text-primary-foreground border-primary" : "border-primary/70 text-primary"
+              )}
+            >
+              {roadMapLink.label}
+            </Link>
           </nav>
 
           {/*
@@ -150,14 +163,25 @@ export function Navbar() {
         role="dialog"
         aria-label="Navigation menu"
       >
-        <nav className="flex flex-col items-center gap-6 text-center">
+        <nav className="flex flex-col items-center gap-4 sm:gap-5 text-center max-h-[80dvh] overflow-y-auto px-6 py-4">
+          <Link
+            href={roadMapLink.href}
+            data-testid="link-mobile-2027-road-map"
+            style={{ touchAction: "manipulation" }}
+            className={cn(
+              "mb-2 px-5 py-2 border rounded-full text-sm uppercase tracking-[0.2em] font-serif transition-colors",
+              isRoadMap(location) ? "bg-primary text-primary-foreground border-primary" : "border-primary text-primary"
+            )}
+          >
+            {roadMapLink.label}
+          </Link>
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               style={{ touchAction: "manipulation" }}
               className={cn(
-                "text-xl font-serif tracking-widest transition-colors",
+                "text-lg sm:text-xl font-serif tracking-widest transition-colors",
                 location === link.href
                   ? "gold-gradient-text"
                   : "text-foreground hover:text-primary"

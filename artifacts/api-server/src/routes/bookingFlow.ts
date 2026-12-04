@@ -98,6 +98,10 @@ router.post('/booking/birth-details', async (req, res) => {
       res.status(404).json({ error: 'Booking not found' });
       return;
     }
+    if (booking.orderId.startsWith('RM27-')) {
+      res.status(409).json({ error: 'Road Map birth details were saved at checkout. No appointment is required.' });
+      return;
+    }
 
     if (booking.paymentStatus !== 'SUCCESS') {
       res.status(400).json({ error: 'Payment not verified for this booking.' });

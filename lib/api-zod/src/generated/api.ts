@@ -8,6 +8,72 @@
 import * as zod from "zod";
 
 /**
+ * @summary The personalised 2027 Road Map PDF offer
+ */
+export const GetRoadmapOfferResponse = zod.object({
+  productId: zod.string(),
+  productName: zod.string(),
+  year: zod.number(),
+  amountPaise: zod.number(),
+  currency: zod.string(),
+  format: zod.string(),
+});
+
+/**
+ * @summary Save birth details and start the fixed-price PDF checkout
+ */
+export const initiateRoadmapBodyClientNameMin = 2;
+export const initiateRoadmapBodyClientNameMax = 100;
+
+export const initiateRoadmapBodyClientEmailMax = 254;
+
+export const initiateRoadmapBodyDateOfBirthRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const initiateRoadmapBodyBirthTimeRegExp = new RegExp(
+  "^([01]\\d|2[0-3]):[0-5]\\d$",
+);
+export const initiateRoadmapBodyBirthPlaceMin = 2;
+export const initiateRoadmapBodyBirthPlaceMax = 300;
+
+export const InitiateRoadmapBody = zod.object({
+  clientName: zod
+    .string()
+    .min(initiateRoadmapBodyClientNameMin)
+    .max(initiateRoadmapBodyClientNameMax),
+  clientEmail: zod.string().email().max(initiateRoadmapBodyClientEmailMax),
+  dateOfBirth: zod.string().regex(initiateRoadmapBodyDateOfBirthRegExp),
+  birthTime: zod.string().regex(initiateRoadmapBodyBirthTimeRegExp),
+  birthPlace: zod
+    .string()
+    .min(initiateRoadmapBodyBirthPlaceMin)
+    .max(initiateRoadmapBodyBirthPlaceMax),
+});
+
+export const InitiateRoadmapResponse = zod.object({
+  encryptedData: zod.string(),
+  accessCode: zod.string(),
+  ccavenueUrl: zod.string(),
+  orderId: zod.string(),
+  amountPaise: zod.number(),
+  currency: zod.string(),
+});
+
+/**
+ * @summary Payment status without exposing personal or birth details
+ */
+export const GetRoadmapOrderParams = zod.object({
+  orderId: zod.coerce.string(),
+});
+
+export const GetRoadmapOrderResponse = zod.object({
+  status: zod.enum(["pending", "paid", "failed"]),
+  productName: zod.string(),
+  amountPaise: zod.number(),
+  currency: zod.string(),
+});
+
+/**
  * @summary Public Navratri Circle offer without the private group link
  */
 export const GetNavratriOfferResponse = zod.object({

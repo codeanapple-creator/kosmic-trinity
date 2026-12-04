@@ -1,4 +1,4 @@
-- [VPS deploys of this pnpm monorepo](vps-deploy-pnpm-monorepo.md) — root `pnpm build` fails off-Replit (needs PORT/BASE_PATH for every artifact); peer-only `@types/*` can silently differ across hosts.
+- [VPS deploys of this pnpm monorepo](vps-deploy-pnpm-monorepo.md) — target production artifacts, deploy the /var/www clone, and verify outbound SMTP separately.
 - [Navratri Circle](navratri-circle.md) — group enrollment is separate from astrology appointments; the returning-participant coupon is not public marketing.
 - [Brand wording](brand-wording.md) — no “Vedic” or “three sisters” branding; use “Astrology” and neutral descriptions of Kosmic Trinity.
 - [2027 Road Map PDF](roadmap-pdf-program.md) — personalised annual guide, separate from appointments; do not promise instant generation or an unspecified delivery deadline.

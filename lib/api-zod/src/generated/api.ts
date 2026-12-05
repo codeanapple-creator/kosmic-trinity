@@ -8,6 +8,92 @@
 import * as zod from "zod";
 
 /**
+ * @summary January 2027 Tango with Tarot course offer without the private group link
+ */
+export const GetTangoOfferResponse = zod.object({
+  productId: zod.string(),
+  productName: zod.string(),
+  batch: zod.string(),
+  amountPaise: zod.number(),
+  currency: zod.string(),
+  format: zod.string(),
+  roadmapValuePaise: zod.number(),
+  referralRefundPercent: zod.number(),
+  referralRefundPaise: zod.number(),
+});
+
+/**
+ * @summary Save enrollment details and start full-price course checkout
+ */
+export const initiateTangoBodyClientNameMin = 2;
+export const initiateTangoBodyClientNameMax = 100;
+
+export const initiateTangoBodyClientEmailMax = 254;
+
+export const initiateTangoBodyDateOfBirthRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const initiateTangoBodyBirthTimeRegExp = new RegExp(
+  "^([01]\\d|2[0-3]):[0-5]\\d$",
+);
+export const initiateTangoBodyBirthPlaceMin = 2;
+export const initiateTangoBodyBirthPlaceMax = 300;
+
+export const InitiateTangoBody = zod.object({
+  clientName: zod
+    .string()
+    .min(initiateTangoBodyClientNameMin)
+    .max(initiateTangoBodyClientNameMax),
+  clientEmail: zod.string().email().max(initiateTangoBodyClientEmailMax),
+  dateOfBirth: zod.string().regex(initiateTangoBodyDateOfBirthRegExp),
+  birthTime: zod.string().regex(initiateTangoBodyBirthTimeRegExp),
+  birthPlace: zod
+    .string()
+    .min(initiateTangoBodyBirthPlaceMin)
+    .max(initiateTangoBodyBirthPlaceMax),
+});
+
+export const InitiateTangoResponse = zod.object({
+  encryptedData: zod.string(),
+  accessCode: zod.string(),
+  ccavenueUrl: zod.string(),
+  orderId: zod.string(),
+  amountPaise: zod.number(),
+  currency: zod.string(),
+});
+
+/**
+ * @summary Payment status with WhatsApp access only for a verified paid order
+ */
+export const GetTangoEnrollmentParams = zod.object({
+  orderId: zod.coerce.string(),
+});
+
+export const GetTangoEnrollmentResponse = zod.object({
+  status: zod.enum(["pending", "paid", "failed"]),
+  productName: zod.string(),
+  amountPaise: zod.number(),
+  currency: zod.string(),
+  whatsappUrl: zod.string().url().nullable(),
+});
+
+/**
+ * @summary Verify the encrypted CCAvenue callback and redirect to course payment status
+ */
+export const receiveTangoPaymentBodyEncRespMin = 32;
+
+export const receiveTangoPaymentBodyEncRespRegExp = new RegExp(
+  "^(?:[0-9a-fA-F]{32})+$",
+);
+
+export const ReceiveTangoPaymentBody = zod.object({
+  encResp: zod
+    .string()
+    .min(receiveTangoPaymentBodyEncRespMin)
+    .regex(receiveTangoPaymentBodyEncRespRegExp),
+});
+
+/**
  * @summary The personalised 2027 Road Map PDF offer
  */
 export const GetRoadmapOfferResponse = zod.object({

@@ -2,4 +2,6 @@
 - [Navratri Circle](navratri-circle.md) — group enrollment is separate from astrology appointments; the returning-participant coupon is not public marketing.
 - [Brand wording](brand-wording.md) — no “Vedic” or “three sisters” branding; use “Astrology” and neutral descriptions of Kosmic Trinity.
 - [2027 Road Map PDF](roadmap-pdf-program.md) — personalised annual guide, separate from appointments; do not promise instant generation or an unspecified delivery deadline.
+- [Tango with Tarot](tango-with-tarot.md) — ₹25,000 January 2027 course includes a Road Map PDF; 27% referral refund is at completion, not a checkout discount.
 - [GitHub proxy authorization](github-proxy-auth.md) — pushes through the secure GitHub proxy need a managed connection; a saved personal access token alone is insufficient.
+- [Form callback validation](form-callback-codegen.md) — form-only bodies may lack generated Zod validators; verify exports and declare only genuinely supported media types.

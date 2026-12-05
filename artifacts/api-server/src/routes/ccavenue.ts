@@ -5,6 +5,7 @@ import { db } from '@workspace/db';
 import { bookingsTable } from '@workspace/db/schema';
 import { eq } from 'drizzle-orm';
 import { settleNavratriPayment } from '../navratriPayments.js';
+import { settleTangoPayment } from '../tangoPayments.js';
 
 const router = Router();
 
@@ -103,6 +104,18 @@ router.post('/ccavenue/response', async (req, res) => {
 
     const decrypted = ccavenueDecrypt(encResp, workingKey);
     const params = new URLSearchParams(decrypted);
+
+    if (params.get('order_id')?.startsWith('TW27-') || params.get('merchant_param2') === 'tango') {
+      try {
+        const merchantId = process.env.CCAVENUE_MERCHANT_ID;
+        if (!merchantId) throw new Error('CCAvenue merchant is not configured.');
+        res.redirect(303, await settleTangoPayment(params, merchantId));
+      } catch {
+        req.log.warn('Tango payment verification failed');
+        res.redirect(303, '/tango-with-tarot?error=verification_failed');
+      }
+      return;
+    }
 
     // Navratri has its own persisted, server-priced order and group enrollment
     // flow. Never send circle participants to the astrology birth-details form.

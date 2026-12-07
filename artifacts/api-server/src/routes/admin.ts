@@ -187,7 +187,7 @@ router.post('/admin/bookings/:bookingId/resend-email', async (req, res) => {
       }
       await sendRoadmapConfirmation({
         clientName: booking.customerName, clientEmail: booking.customerEmail,
-        orderId: booking.orderId, dateOfBirth: booking.dateOfBirth || '',
+        orderId: booking.orderId, amountPaise: booking.paymentAmount, dateOfBirth: booking.dateOfBirth || '',
         birthTime: booking.birthTime || '', birthPlace: booking.birthPlace || '',
       });
       res.json({ success: true }); return;

@@ -76,7 +76,7 @@ export async function settleRoadmapPayment(
     return {
       newlyPaid: true, status,
       receipt: {
-        clientName: order.clientName, clientEmail: order.clientEmail, orderId,
+        clientName: order.clientName, clientEmail: order.clientEmail, orderId, amountPaise: order.amountPaise,
         dateOfBirth: booking.dateOfBirth, birthTime: booking.birthTime, birthPlace: booking.birthPlace,
       },
     };

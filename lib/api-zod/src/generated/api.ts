@@ -5,103 +5,125 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import * as zod from "zod";
+import * as zod from 'zod';
+
 
 /**
  * @summary The personalised 2027 Road Map PDF offer
  */
 export const GetRoadmapOfferResponse = zod.object({
-  productId: zod.string(),
-  productName: zod.string(),
-  year: zod.number(),
-  amountPaise: zod.number(),
-  currency: zod.string(),
-  format: zod.string(),
-});
+  "productId": zod.string(),
+  "productName": zod.string(),
+  "year": zod.number(),
+  "amountPaise": zod.number(),
+  "currency": zod.string(),
+  "format": zod.string()
+})
+
 
 /**
- * @summary Save birth details and start the fixed-price PDF checkout
+ * @summary Start the fixed-price PDF checkout with email only
  */
-export const initiateRoadmapBodyClientNameMin = 2;
-export const initiateRoadmapBodyClientNameMax = 100;
-
 export const initiateRoadmapBodyClientEmailMax = 254;
 
-export const initiateRoadmapBodyDateOfBirthRegExp = new RegExp(
-  "^\\d{4}-\\d{2}-\\d{2}$",
-);
-export const initiateRoadmapBodyBirthTimeRegExp = new RegExp(
-  "^([01]\\d|2[0-3]):[0-5]\\d$",
-);
-export const initiateRoadmapBodyBirthPlaceMin = 2;
-export const initiateRoadmapBodyBirthPlaceMax = 300;
+
 
 export const InitiateRoadmapBody = zod.object({
-  clientName: zod
-    .string()
-    .min(initiateRoadmapBodyClientNameMin)
-    .max(initiateRoadmapBodyClientNameMax),
-  clientEmail: zod.string().email().max(initiateRoadmapBodyClientEmailMax),
-  dateOfBirth: zod.string().regex(initiateRoadmapBodyDateOfBirthRegExp),
-  birthTime: zod.string().regex(initiateRoadmapBodyBirthTimeRegExp),
-  birthPlace: zod
-    .string()
-    .min(initiateRoadmapBodyBirthPlaceMin)
-    .max(initiateRoadmapBodyBirthPlaceMax),
-});
+  "clientEmail": zod.string().email().max(initiateRoadmapBodyClientEmailMax)
+})
 
 export const InitiateRoadmapResponse = zod.object({
-  encryptedData: zod.string(),
-  accessCode: zod.string(),
-  ccavenueUrl: zod.string(),
-  orderId: zod.string(),
-  amountPaise: zod.number(),
-  currency: zod.string(),
-});
+  "encryptedData": zod.string(),
+  "accessCode": zod.string(),
+  "ccavenueUrl": zod.string(),
+  "orderId": zod.string(),
+  "amountPaise": zod.number(),
+  "currency": zod.string()
+})
+
 
 /**
  * @summary Payment status without exposing personal or birth details
  */
 export const GetRoadmapOrderParams = zod.object({
-  orderId: zod.coerce.string(),
-});
+  "orderId": zod.coerce.string()
+})
 
 export const GetRoadmapOrderResponse = zod.object({
-  status: zod.enum(["pending", "paid", "failed"]),
-  productName: zod.string(),
-  amountPaise: zod.number(),
-  currency: zod.string(),
-});
+  "status": zod.enum(['pending', 'paid', 'failed']),
+  "detailsSubmitted": zod.boolean(),
+  "productName": zod.string(),
+  "amountPaise": zod.number(),
+  "currency": zod.string()
+})
+
+
+/**
+ * @summary Submit natal details once after verified payment
+ */
+export const SubmitRoadmapDetailsParams = zod.object({
+  "orderId": zod.coerce.string()
+})
+
+export const submitRoadmapDetailsBodyClientNameMin = 2;
+export const submitRoadmapDetailsBodyClientNameMax = 100;
+
+export const submitRoadmapDetailsBodyDateOfBirthRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const submitRoadmapDetailsBodyBirthTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+export const submitRoadmapDetailsBodyBirthPlaceMin = 2;
+export const submitRoadmapDetailsBodyBirthPlaceMax = 300;
+
+
+
+export const SubmitRoadmapDetailsBody = zod.object({
+  "clientName": zod.string().min(submitRoadmapDetailsBodyClientNameMin).max(submitRoadmapDetailsBodyClientNameMax),
+  "dateOfBirth": zod.string().regex(submitRoadmapDetailsBodyDateOfBirthRegExp),
+  "birthTime": zod.string().regex(submitRoadmapDetailsBodyBirthTimeRegExp),
+  "birthPlace": zod.string().min(submitRoadmapDetailsBodyBirthPlaceMin).max(submitRoadmapDetailsBodyBirthPlaceMax)
+})
+
+export const SubmitRoadmapDetailsResponse = zod.object({
+  "status": zod.enum(['pending', 'paid', 'failed']),
+  "detailsSubmitted": zod.boolean(),
+  "productName": zod.string(),
+  "amountPaise": zod.number(),
+  "currency": zod.string()
+})
+
 
 /**
  * @summary Public Navratri Circle offer without the private group link
  */
 export const GetNavratriOfferResponse = zod.object({
-  eventId: zod.string(),
-  eventName: zod.string(),
-  startDate: zod.string(),
-  endDate: zod.string(),
-  amountPaise: zod.number(),
-  currency: zod.string(),
-  registrationOpen: zod.boolean(),
-});
+  "eventId": zod.string(),
+  "eventName": zod.string(),
+  "startDate": zod.string(),
+  "endDate": zod.string(),
+  "amountPaise": zod.number(),
+  "currency": zod.string(),
+  "registrationOpen": zod.boolean()
+})
+
 
 /**
  * @summary Calculate the Navratri price and validate an optional coupon
  */
 export const quoteNavratriBodyCouponCodeMax = 64;
 
+
+
 export const QuoteNavratriBody = zod.object({
-  couponCode: zod.string().max(quoteNavratriBodyCouponCodeMax).optional(),
-});
+  "couponCode": zod.string().max(quoteNavratriBodyCouponCodeMax).optional()
+})
 
 export const QuoteNavratriResponse = zod.object({
-  baseAmountPaise: zod.number(),
-  discountPercent: zod.number(),
-  amountPaise: zod.number(),
-  currency: zod.string(),
-  couponCode: zod.string().nullable(),
-});
+  "baseAmountPaise": zod.number(),
+  "discountPercent": zod.number(),
+  "amountPaise": zod.number(),
+  "currency": zod.string(),
+  "couponCode": zod.string().nullable()
+})
+
 
 /**
  * @summary Save an enrollment order and create a CCAvenue payment request
@@ -116,48 +138,46 @@ export const initiateNavratriBodyClientPhoneMax = 30;
 
 export const initiateNavratriBodyCouponCodeMax = 64;
 
+
+
 export const InitiateNavratriBody = zod.object({
-  clientName: zod
-    .string()
-    .min(initiateNavratriBodyClientNameMin)
-    .max(initiateNavratriBodyClientNameMax),
-  clientEmail: zod.string().email().max(initiateNavratriBodyClientEmailMax),
-  clientPhone: zod
-    .string()
-    .min(initiateNavratriBodyClientPhoneMin)
-    .max(initiateNavratriBodyClientPhoneMax),
-  couponCode: zod.string().max(initiateNavratriBodyCouponCodeMax).optional(),
-});
+  "clientName": zod.string().min(initiateNavratriBodyClientNameMin).max(initiateNavratriBodyClientNameMax),
+  "clientEmail": zod.string().email().max(initiateNavratriBodyClientEmailMax),
+  "clientPhone": zod.string().min(initiateNavratriBodyClientPhoneMin).max(initiateNavratriBodyClientPhoneMax),
+  "couponCode": zod.string().max(initiateNavratriBodyCouponCodeMax).optional()
+})
 
 export const InitiateNavratriResponse = zod.object({
-  encryptedData: zod.string(),
-  accessCode: zod.string(),
-  ccavenueUrl: zod.string(),
-  orderId: zod.string(),
-  amountPaise: zod.number(),
-  currency: zod.string(),
-});
+  "encryptedData": zod.string(),
+  "accessCode": zod.string(),
+  "ccavenueUrl": zod.string(),
+  "orderId": zod.string(),
+  "amountPaise": zod.number(),
+  "currency": zod.string()
+})
+
 
 /**
  * @summary Get payment status and unlock the WhatsApp invitation only after payment
  */
 export const GetNavratriEnrollmentParams = zod.object({
-  orderId: zod.coerce.string(),
-});
+  "orderId": zod.coerce.string()
+})
 
 export const GetNavratriEnrollmentResponse = zod.object({
-  status: zod.enum(["pending", "paid", "failed"]),
-  amountPaise: zod.number(),
-  currency: zod.string(),
-  eventName: zod.string(),
-  startDate: zod.string(),
-  whatsappUrl: zod.string().nullable(),
-});
+  "status": zod.enum(['pending', 'paid', 'failed']),
+  "amountPaise": zod.number(),
+  "currency": zod.string(),
+  "eventName": zod.string(),
+  "startDate": zod.string(),
+  "whatsappUrl": zod.string().nullable()
+})
+
 
 /**
  * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
-  status: zod.string(),
-});
+  "status": zod.string()
+})

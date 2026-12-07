@@ -15,6 +15,7 @@ export * from './navratriError';
 export * from './navratriOffer';
 export * from './navratriPayment';
 export * from './navratriQuote';
+export * from './roadmapDetailsInput';
 export * from './roadmapInput';
 export * from './roadmapOffer';
 export * from './roadmapOrder';

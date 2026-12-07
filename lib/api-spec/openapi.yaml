@@ -27,7 +27,7 @@ paths:
     post:
       operationId: initiateRoadmap
       tags: [roadmap]
-      summary: Save birth details and start the fixed-price PDF checkout
+      summary: Start the fixed-price PDF checkout with email only
       requestBody:
         required: true
         content:
@@ -42,7 +42,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/RoadmapPayment"
         "400":
-          description: Invalid customer or birth details
+          description: Invalid email
           content:
             application/json:
               schema:
@@ -79,6 +79,54 @@ paths:
                 $ref: "#/components/schemas/NavratriError"
         "503":
           description: Status temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NavratriError"
+  /roadmap/orders/{orderId}/details:
+    post:
+      operationId: submitRoadmapDetails
+      tags: [roadmap]
+      summary: Submit natal details once after verified payment
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoadmapDetailsInput"
+      responses:
+        "200":
+          description: Details saved or already received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoadmapOrder"
+        "400":
+          description: Invalid details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NavratriError"
+        "404":
+          description: Unknown reference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NavratriError"
+        "409":
+          description: Payment not confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NavratriError"
+        "503":
+          description: Could not save details
           content:
             application/json:
               schema:
@@ -212,10 +260,14 @@ components:
         format: { type: string }
     RoadmapInput:
       type: object
-      required: [clientName, clientEmail, dateOfBirth, birthTime, birthPlace]
+      required: [clientEmail]
+      properties:
+        clientEmail: { type: string, format: email, maxLength: 254 }
+    RoadmapDetailsInput:
+      type: object
+      required: [clientName, dateOfBirth, birthTime, birthPlace]
       properties:
         clientName: { type: string, minLength: 2, maxLength: 100 }
-        clientEmail: { type: string, format: email, maxLength: 254 }
         dateOfBirth: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
         birthTime: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
         birthPlace: { type: string, minLength: 2, maxLength: 300 }
@@ -231,9 +283,10 @@ components:
         currency: { type: string }
     RoadmapOrder:
       type: object
-      required: [status, productName, amountPaise, currency]
+      required: [status, productName, amountPaise, currency, detailsSubmitted]
       properties:
         status: { type: string, enum: [pending, paid, failed] }
+        detailsSubmitted: { type: boolean }
         productName: { type: string }
         amountPaise: { type: integer }
         currency: { type: string }

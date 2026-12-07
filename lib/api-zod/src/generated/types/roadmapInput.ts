@@ -7,20 +7,6 @@
  */
 
 export interface RoadmapInput {
-  /**
-     * @minLength 2
-     * @maxLength 100
-     */
-  clientName: string;
   /** @maxLength 254 */
   clientEmail: string;
-  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
-  dateOfBirth: string;
-  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
-  birthTime: string;
-  /**
-     * @minLength 2
-     * @maxLength 300
-     */
-  birthPlace: string;
 }

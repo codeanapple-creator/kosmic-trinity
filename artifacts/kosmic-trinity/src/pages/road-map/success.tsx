@@ -3,6 +3,7 @@ import { CheckCircle2, Clock, XCircle, RefreshCw, AlertTriangle, Mail } from "lu
 import { useGetRoadmapOrder, getGetRoadmapOrderQueryKey } from "@workspace/api-client-react";
 import { errorMessage, formatRupees, isNotFound } from "@/lib/navratri";
 import { isValidRef } from "@/lib/roadmap";
+import { RoadMapDetailsForm } from "@/components/road-map/road-map-form";
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
@@ -77,14 +78,18 @@ export default function RoadMapSuccess() {
         <p className="text-[10px] uppercase tracking-[0.3em] text-primary mt-5" data-testid="status-payment">Payment confirmed</p>
         <h1 className="font-serif text-3xl mt-2">Your Road Map is booked</h1>
         <p className="text-foreground/80 mt-4 text-sm leading-relaxed" data-testid="text-paid-message">
-          We received {formatRupees(data.amountPaise)} for {data.productName}. Your birth details are saved.
+          We received {formatRupees(data.amountPaise)} for {data.productName}. {data.detailsSubmitted ? "Your name and birth details are saved." : "Please complete your name and birth details below."}
         </p>
         <div className="mt-6 flex items-start gap-3 text-left border border-primary/25 bg-background/40 p-4">
           <Mail size={16} className="text-primary shrink-0 mt-0.5" />
           <p className="text-sm text-foreground/80 leading-relaxed">
-            Your personalised PDF will be prepared by the sisters and sent to the email address you supplied.
+            {data.detailsSubmitted
+              ? "Your personalised PDF will be prepared by the sisters and sent to the email address you supplied."
+              : "A private form link is also included in your payment confirmation email, so you can finish later without paying again."}
           </p>
         </div>
+        {!data.detailsSubmitted && <RoadMapDetailsForm key={ref} orderId={ref} />}
+        {data.detailsSubmitted && <p className="mt-6 text-primary" role="status" data-testid="text-roadmap-details-saved">Details received. Thank you!</p>}
         <Link href="/" className={`${btn} mt-7 border border-primary text-primary`} data-testid="link-home">Return home</Link>
       </Shell>
     );

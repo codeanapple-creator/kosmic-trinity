@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Lock, RefreshCw } from "lucide-react";
-import { useGetRoadmapOffer, useInitiateRoadmap } from "@workspace/api-client-react";
+import { useGetRoadmapOffer, useInitiateRoadmap, useSubmitRoadmapDetails, getGetRoadmapOrderQueryKey } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { errorMessage, formatRupees } from "@/lib/navratri";
 import { isValidDob, isValidTime, todayISO } from "@/lib/roadmap";
 
@@ -12,11 +13,10 @@ const hint = "text-[11px] text-muted-foreground/80 mt-1.5 leading-relaxed";
 export function RoadMapForm() {
   const offerQ = useGetRoadmapOffer();
   const initiate = useInitiateRoadmap();
-  const [form, setForm] = useState({ clientName: "", clientEmail: "", dateOfBirth: "", birthTime: "", birthPlace: "" });
+  const [form, setForm] = useState({ clientEmail: "" });
   const [error, setError] = useState("");
   const [redirecting, setRedirecting] = useState(false);
   const lock = useRef(false);
-  const max = todayISO();
 
   useEffect(() => {
     const h = (e: PageTransitionEvent) => {
@@ -36,17 +36,11 @@ export function RoadMapForm() {
     e.preventDefault();
     if (lock.current) return;
     setError("");
-    if (!isValidDob(form.dateOfBirth)) { setError("Please enter a valid date of birth that is not in the future."); return; }
-    if (!isValidTime(form.birthTime)) { setError("Please enter your birth time as HH:MM (24-hour)."); return; }
     lock.current = true;
     try {
       const pay = await initiate.mutateAsync({
         data: {
-          clientName: form.clientName.trim(),
           clientEmail: form.clientEmail.trim(),
-          dateOfBirth: form.dateOfBirth,
-          birthTime: form.birthTime,
-          birthPlace: form.birthPlace.trim(),
         },
       });
       setRedirecting(true);
@@ -102,40 +96,14 @@ export function RoadMapForm() {
       <fieldset className="space-y-4" disabled={busy}>
         <legend className="text-[10px] uppercase tracking-[0.3em] text-primary mb-3">About you</legend>
         <div>
-          <label htmlFor="rm-name" className={label}>Full name</label>
-          <input id="rm-name" data-testid="input-roadmap-name" className={field} required minLength={2} maxLength={100} autoComplete="name"
-            value={form.clientName} onChange={set("clientName")} placeholder="As you would like it on your PDF" />
-        </div>
-        <div>
           <label htmlFor="rm-email" className={label}>Email</label>
           <input id="rm-email" data-testid="input-roadmap-email" type="email" className={field} required maxLength={254} autoComplete="email" inputMode="email"
             value={form.clientEmail} onChange={set("clientEmail")} placeholder="your@email.com" aria-describedby="rm-email-hint" />
-          <p id="rm-email-hint" className={hint}>Your personalised PDF will be sent here. Please double-check it.</p>
+          <p id="rm-email-hint" className={hint}>Your payment confirmation, birth-details form link and personalised PDF will be sent here. Please double-check it.</p>
         </div>
       </fieldset>
 
-      <fieldset className="space-y-4 pt-2" disabled={busy}>
-        <legend className="text-[10px] uppercase tracking-[0.3em] text-primary mb-3">Your birth details</legend>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="rm-dob" className={label}>Date of birth</label>
-            <input id="rm-dob" data-testid="input-roadmap-dob" type="date" className={field} required min="1900-01-01" max={max}
-              value={form.dateOfBirth} onChange={set("dateOfBirth")} />
-          </div>
-          <div>
-            <label htmlFor="rm-time" className={label}>Birth time (24-hour)</label>
-            <input id="rm-time" data-testid="input-roadmap-time" type="time" className={field} required step={60}
-              value={form.birthTime} onChange={set("birthTime")} aria-describedby="rm-time-hint" />
-            <p id="rm-time-hint" className={hint}>Local time where you were born. As exact as you can.</p>
-          </div>
-        </div>
-        <div>
-          <label htmlFor="rm-place" className={label}>Place of birth</label>
-          <input id="rm-place" data-testid="input-roadmap-place" className={field} required minLength={2} maxLength={300} autoComplete="off"
-            value={form.birthPlace} onChange={set("birthPlace")} placeholder="City, State, Country" aria-describedby="rm-place-hint" />
-          <p id="rm-place-hint" className={hint}>City, state and country, for example: Pune, Maharashtra, India.</p>
-        </div>
-      </fieldset>
+      <p className="text-sm text-foreground/80 leading-relaxed">Pay first, then complete your name and birth details on the confirmation page. We will also email you a private link to the form.</p>
 
       <div aria-live="polite">
         {error && (
@@ -146,12 +114,83 @@ export function RoadMapForm() {
       <button type="submit" disabled={busy} data-testid="button-roadmap-pay"
         className="group w-full py-4 bg-primary text-primary-foreground font-serif tracking-[0.18em] uppercase text-sm rounded hover:bg-primary/90 active:scale-[0.99] transition-all disabled:opacity-60 flex items-center justify-center gap-2">
         {busy && <Loader2 size={14} className="animate-spin" />}
-        {redirecting ? "Taking you to secure payment" : initiate.isPending ? "Saving your details" : `Book my Road Map  ${price}`}
+        {redirecting ? "Taking you to secure payment" : initiate.isPending ? "Starting checkout" : `Book my Road Map  ${price}`}
       </button>
       <p className="text-[11px] text-muted-foreground text-center leading-relaxed flex items-start justify-center gap-1.5">
         <Lock size={11} className="mt-0.5 shrink-0" />
-        <span>Paid securely on CCAvenue ({offer.currency}). Your birth details are saved with your order, and the sisters prepare your PDF personally.</span>
+        <span>Paid securely on CCAvenue ({offer.currency}). Name and birth details are collected after successful payment. The sisters prepare your PDF personally.</span>
       </p>
+    </form>
+  );
+}
+
+export function RoadMapDetailsForm({ orderId }: { orderId: string }) {
+  const [form, setForm] = useState({ clientName: "", dateOfBirth: "", birthTime: "", birthPlace: "" });
+  const [error, setError] = useState("");
+  const mutation = useSubmitRoadmapDetails();
+  const client = useQueryClient();
+  const lock = useRef(false);
+  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    setError("");
+    setForm(value => ({ ...value, [key]: e.target.value }));
+  };
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (lock.current) return;
+    setError("");
+    if (form.clientName.trim().length < 2 || form.birthPlace.trim().length < 2) {
+      setError("Please enter your full name and birthplace."); return;
+    }
+    if (!isValidDob(form.dateOfBirth)) { setError("Please enter a valid date of birth that is not in the future."); return; }
+    if (!isValidTime(form.birthTime)) { setError("Please enter your birth time in 24-hour format."); return; }
+    lock.current = true;
+    try {
+      const result = await mutation.mutateAsync({ orderId, data: {
+        ...form, clientName: form.clientName.trim(), birthPlace: form.birthPlace.trim(),
+      } });
+      client.setQueryData(getGetRoadmapOrderQueryKey(orderId), result);
+    } catch (err) {
+      lock.current = false;
+      setError(errorMessage(err, "We could not save your details. Please try again; do not pay again."));
+    }
+  }
+  return (
+    <form onSubmit={submit} className="mt-7 space-y-5 text-left" data-testid="form-roadmap-details">
+      <h2 className="font-serif text-2xl text-primary">Complete your birth details</h2>
+      <p className="text-sm text-muted-foreground">You have already paid. Send these details so the sisters can prepare your personalised PDF.</p>
+      <fieldset disabled={mutation.isPending} className="space-y-4">
+        <legend className="sr-only">Name and birth details</legend>
+        <div>
+          <label htmlFor="rm-name" className={label}>Full name</label>
+          <input id="rm-name" data-testid="input-roadmap-name" className={field} required minLength={2} maxLength={100}
+            autoComplete="name" value={form.clientName} onChange={set("clientName")} placeholder="As you would like it on your PDF" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="rm-dob" className={label}>Date of birth</label>
+            <input id="rm-dob" data-testid="input-roadmap-dob" type="date" className={field} required min="1900-01-01"
+              max={todayISO()} value={form.dateOfBirth} onChange={set("dateOfBirth")} />
+          </div>
+          <div>
+            <label htmlFor="rm-time" className={label}>Birth time (24-hour)</label>
+            <input id="rm-time" data-testid="input-roadmap-time" type="time" className={field} required step={60}
+              value={form.birthTime} onChange={set("birthTime")} aria-describedby="rm-time-hint" />
+            <p id="rm-time-hint" className={hint}>Local time where you were born. As exact as you can.</p>
+          </div>
+        </div>
+        <div>
+          <label htmlFor="rm-place" className={label}>Place of birth</label>
+          <input id="rm-place" data-testid="input-roadmap-place" className={field} required minLength={2} maxLength={300}
+            value={form.birthPlace} onChange={set("birthPlace")} placeholder="City, State, Country" aria-describedby="rm-place-hint" />
+          <p id="rm-place-hint" className={hint}>Please include city, state and country.</p>
+        </div>
+      </fieldset>
+      {error && <p className="text-red-300 text-sm" role="alert">{error}</p>}
+      <button type="submit" disabled={mutation.isPending} data-testid="button-roadmap-save-details"
+        className="w-full py-4 bg-primary text-primary-foreground font-serif uppercase tracking-widest text-sm rounded disabled:opacity-60">
+        {mutation.isPending ? "Saving your details…" : "Submit birth details"}
+      </button>
+      <p className={hint}>Please double-check before submitting. To correct details afterwards, contact us with your payment reference.</p>
     </form>
   );
 }

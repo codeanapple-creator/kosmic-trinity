@@ -15,21 +15,24 @@ export interface RoadmapOffer {
 }
 
 export interface RoadmapInput {
-  /**
-   * @minLength 2
-   * @maxLength 100
-   */
-  clientName: string;
   /** @maxLength 254 */
   clientEmail: string;
+}
+
+export interface RoadmapDetailsInput {
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  clientName: string;
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   dateOfBirth: string;
   /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
   birthTime: string;
   /**
-   * @minLength 2
-   * @maxLength 300
-   */
+     * @minLength 2
+     * @maxLength 300
+     */
   birthPlace: string;
 }
 
@@ -42,17 +45,18 @@ export interface RoadmapPayment {
   currency: string;
 }
 
-export type RoadmapOrderStatus =
-  (typeof RoadmapOrderStatus)[keyof typeof RoadmapOrderStatus];
+export type RoadmapOrderStatus = typeof RoadmapOrderStatus[keyof typeof RoadmapOrderStatus];
+
 
 export const RoadmapOrderStatus = {
-  pending: "pending",
-  paid: "paid",
-  failed: "failed",
+  pending: 'pending',
+  paid: 'paid',
+  failed: 'failed',
 } as const;
 
 export interface RoadmapOrder {
   status: RoadmapOrderStatus;
+  detailsSubmitted: boolean;
   productName: string;
   amountPaise: number;
   currency: string;
@@ -84,16 +88,16 @@ export interface NavratriQuote {
 
 export interface NavratriEnrollmentInput {
   /**
-   * @minLength 2
-   * @maxLength 100
-   */
+     * @minLength 2
+     * @maxLength 100
+     */
   clientName: string;
   /** @maxLength 254 */
   clientEmail: string;
   /**
-   * @minLength 6
-   * @maxLength 30
-   */
+     * @minLength 6
+     * @maxLength 30
+     */
   clientPhone: string;
   /** @maxLength 64 */
   couponCode?: string;
@@ -108,13 +112,13 @@ export interface NavratriPayment {
   currency: string;
 }
 
-export type NavratriEnrollmentStatus =
-  (typeof NavratriEnrollmentStatus)[keyof typeof NavratriEnrollmentStatus];
+export type NavratriEnrollmentStatus = typeof NavratriEnrollmentStatus[keyof typeof NavratriEnrollmentStatus];
+
 
 export const NavratriEnrollmentStatus = {
-  pending: "pending",
-  paid: "paid",
-  failed: "failed",
+  pending: 'pending',
+  paid: 'paid',
+  failed: 'failed',
 } as const;
 
 export interface NavratriEnrollment {

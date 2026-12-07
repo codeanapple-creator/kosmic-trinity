@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import { randomBytes } from 'node:crypto';
-import { db, ordersTable } from '@workspace/db';
+import { db, ordersTable, bookingsTable } from '@workspace/db';
+import { eq } from 'drizzle-orm';
 import {
   GetRoadmapOfferResponse, InitiateRoadmapBody, InitiateRoadmapResponse, GetRoadmapOrderResponse,
+  SubmitRoadmapDetailsBody,
 } from '@workspace/api-zod';
 import { ROADMAP, ROADMAP_ORDER_PATTERN, validRoadmapBirthDate } from '../roadmapOffer.js';
-import { createRoadmapOrder, roadmapOrderFilter, roadmapOrderResponse, settleRoadmapPayment } from '../roadmapPayments.js';
+import { createRoadmapOrder, roadmapOrderFilter, roadmapOrderResponse, settleRoadmapPayment, roadmapHasDetails, saveRoadmapDetails } from '../roadmapPayments.js';
 import { ccavenueDecrypt, ccavenueEncrypt } from '../ccavenueClient.js';
 
 const router = Router();
@@ -19,12 +21,9 @@ router.post('/roadmap/initiate', async (req, res): Promise<void> => {
   res.set('Cache-Control', 'no-store');
   const parsed = InitiateRoadmapBody.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: 'Please provide your name, valid email, birth date, birth time and birthplace.' }); return;
+    res.status(400).json({ error: 'Please provide a valid email address.' }); return;
   }
   const input = parsed.data;
-  if (input.clientName.trim().length < 2 || input.birthPlace.trim().length < 2 || !validRoadmapBirthDate(input.dateOfBirth)) {
-    res.status(400).json({ error: 'Please provide a valid name, birthplace and birth date that is not in the future.' }); return;
-  }
   try {
     const workingKey = process.env.CCAVENUE_WORKING_KEY;
     const merchantId = process.env.CCAVENUE_MERCHANT_ID;
@@ -39,7 +38,7 @@ router.post('/roadmap/initiate', async (req, res): Promise<void> => {
       merchant_id: merchantId, order_id: orderId,
       amount: (ROADMAP.amountPaise / 100).toFixed(2), currency: ROADMAP.currency,
       redirect_url: `${base}/api/roadmap/response`, cancel_url: `${base}/api/roadmap/response`,
-      language: 'EN', billing_name: input.clientName.trim(), billing_email: input.clientEmail.trim(),
+      language: 'EN', billing_email: input.clientEmail.trim(),
       billing_country: 'India', merchant_param1: ROADMAP.productId,
       merchant_param2: 'roadmap', merchant_param4: merchantId,
     });
@@ -87,10 +86,29 @@ router.get('/roadmap/orders/:orderId', async (req, res): Promise<void> => {
     if (!order) {
       res.status(404).json({ error: 'Order not found. Please check your payment reference.' }); return;
     }
-    res.json(GetRoadmapOrderResponse.parse(roadmapOrderResponse(order)));
+    const [booking] = order.status === 'paid'
+      ? await db.select().from(bookingsTable).where(eq(bookingsTable.orderId, orderId)) : [];
+    res.json(GetRoadmapOrderResponse.parse(roadmapOrderResponse(order, roadmapHasDetails(booking))));
   } catch {
     req.log.error('Road Map order lookup failed');
     res.status(503).json({ error: 'Could not check payment. Please try again shortly.' });
+  }
+});
+
+router.post('/roadmap/orders/:orderId/details', async (req, res): Promise<void> => {
+  res.set('Cache-Control', 'no-store');
+  const parsed = SubmitRoadmapDetailsBody.safeParse(req.body);
+  if (!parsed.success || parsed.data.clientName.trim().length < 2 ||
+      parsed.data.birthPlace.trim().length < 2 || !validRoadmapBirthDate(parsed.data.dateOfBirth)) {
+    res.status(400).json({ error: 'Please enter a valid name, birth date, birth time and birthplace. Birth date cannot be in the future.' }); return;
+  }
+  try {
+    const result = await saveRoadmapDetails(String(req.params.orderId), parsed.data);
+    if ('error' in result) { res.status(result.status!).json({ error: result.error }); return; }
+    res.json(GetRoadmapOrderResponse.parse(result.data));
+  } catch {
+    req.log.error('Road Map details could not be saved');
+    res.status(503).json({ error: 'Could not save your details. Please try again. Your payment is safe; do not pay again.' });
   }
 });
 

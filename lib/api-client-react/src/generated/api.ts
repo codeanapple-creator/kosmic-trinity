@@ -5,7 +5,10 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery
+} from '@tanstack/react-query';
 import type {
   MutationFunction,
   QueryFunction,
@@ -13,8 +16,8 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
-} from "@tanstack/react-query";
+  UseQueryResult
+} from '@tanstack/react-query';
 
 import type {
   HealthStatus,
@@ -25,678 +28,679 @@ import type {
   NavratriOffer,
   NavratriPayment,
   NavratriQuote,
+  RoadmapDetailsInput,
   RoadmapInput,
   RoadmapOffer,
   RoadmapOrder,
-  RoadmapPayment,
-} from "./api.schemas";
+  RoadmapPayment
+} from './api.schemas';
 
-import { customFetch } from "../custom-fetch";
-import type { ErrorType, BodyType } from "../custom-fetch";
+import { customFetch } from '../custom-fetch';
+import type { ErrorType , BodyType } from '../custom-fetch';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+
 export const getGetRoadmapOfferUrl = () => {
-  return `/api/roadmap/offer`;
-};
+
+
+
+
+  return `/api/roadmap/offer`
+}
 
 /**
  * @summary The personalised 2027 Road Map PDF offer
  */
-export const getRoadmapOffer = async (
-  options?: RequestInit,
-): Promise<RoadmapOffer> => {
-  return customFetch<RoadmapOffer>(getGetRoadmapOfferUrl(), {
+export const getRoadmapOffer = async ( options?: RequestInit): Promise<RoadmapOffer> => {
+
+  return customFetch<RoadmapOffer>(getGetRoadmapOfferUrl(),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getGetRoadmapOfferQueryKey = () => {
-  return [`/api/roadmap/offer`] as const;
-};
+    return [
+    `/api/roadmap/offer`
+    ] as const;
+    }
 
-export const getGetRoadmapOfferQueryOptions = <
-  TData = Awaited<ReturnType<typeof getRoadmapOffer>>,
-  TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getRoadmapOffer>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetRoadmapOfferQueryKey();
+export const getGetRoadmapOfferQueryOptions = <TData = Awaited<ReturnType<typeof getRoadmapOffer>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRoadmapOffer>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRoadmapOffer>>> = ({
-    signal,
-  }) => getRoadmapOffer({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getRoadmapOffer>>,
-    TError,
-    TData
-  > & { queryKey: QueryKey };
-};
+  const queryKey =  queryOptions?.queryKey ?? getGetRoadmapOfferQueryKey();
 
-export type GetRoadmapOfferQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getRoadmapOffer>>
->;
-export type GetRoadmapOfferQueryError = ErrorType<unknown>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRoadmapOffer>>> = ({ signal }) => getRoadmapOffer({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRoadmapOffer>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRoadmapOfferQueryResult = NonNullable<Awaited<ReturnType<typeof getRoadmapOffer>>>
+export type GetRoadmapOfferQueryError = ErrorType<unknown>
+
 
 /**
  * @summary The personalised 2027 Road Map PDF offer
  */
 
-export function useGetRoadmapOffer<
-  TData = Awaited<ReturnType<typeof getRoadmapOffer>>,
-  TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getRoadmapOffer>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetRoadmapOfferQueryOptions(options);
+export function useGetRoadmapOffer<TData = Awaited<ReturnType<typeof getRoadmapOffer>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRoadmapOffer>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
-    queryKey: QueryKey;
-  };
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRoadmapOfferQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
-
 export const getInitiateRoadmapUrl = () => {
-  return `/api/roadmap/initiate`;
-};
+
+
+
+
+  return `/api/roadmap/initiate`
+}
 
 /**
- * @summary Save birth details and start the fixed-price PDF checkout
+ * @summary Start the fixed-price PDF checkout with email only
  */
-export const initiateRoadmap = async (
-  roadmapInput: RoadmapInput,
-  options?: RequestInit,
-): Promise<RoadmapPayment> => {
-  return customFetch<RoadmapPayment>(getInitiateRoadmapUrl(), {
+export const initiateRoadmap = async (roadmapInput: RoadmapInput, options?: RequestInit): Promise<RoadmapPayment> => {
+
+  return customFetch<RoadmapPayment>(getInitiateRoadmapUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(roadmapInput),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      roadmapInput,)
+  }
+);}
 
-export const getInitiateRoadmapMutationOptions = <
-  TError = ErrorType<NavratriError>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof initiateRoadmap>>,
-    TError,
-    { data: BodyType<RoadmapInput> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof initiateRoadmap>>,
-  TError,
-  { data: BodyType<RoadmapInput> },
-  TContext
-> => {
-  const mutationKey = ["initiateRoadmap"];
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      "mutationKey" in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof initiateRoadmap>>,
-    { data: BodyType<RoadmapInput> }
-  > = (props) => {
-    const { data } = props ?? {};
 
-    return initiateRoadmap(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
+export const getInitiateRoadmapMutationOptions = <TError = ErrorType<NavratriError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof initiateRoadmap>>, TError,{data: BodyType<RoadmapInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof initiateRoadmap>>, TError,{data: BodyType<RoadmapInput>}, TContext> => {
 
-export type InitiateRoadmapMutationResult = NonNullable<
-  Awaited<ReturnType<typeof initiateRoadmap>>
->;
-export type InitiateRoadmapMutationBody = BodyType<RoadmapInput>;
-export type InitiateRoadmapMutationError = ErrorType<NavratriError>;
+const mutationKey = ['initiateRoadmap'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-/**
- * @summary Save birth details and start the fixed-price PDF checkout
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof initiateRoadmap>>, {data: BodyType<RoadmapInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  initiateRoadmap(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InitiateRoadmapMutationResult = NonNullable<Awaited<ReturnType<typeof initiateRoadmap>>>
+    export type InitiateRoadmapMutationBody = BodyType<RoadmapInput>
+    export type InitiateRoadmapMutationError = ErrorType<NavratriError>
+
+    /**
+ * @summary Start the fixed-price PDF checkout with email only
  */
-export const useInitiateRoadmap = <
-  TError = ErrorType<NavratriError>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof initiateRoadmap>>,
-    TError,
-    { data: BodyType<RoadmapInput> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationResult<
-  Awaited<ReturnType<typeof initiateRoadmap>>,
-  TError,
-  { data: BodyType<RoadmapInput> },
-  TContext
-> => {
-  return useMutation(getInitiateRoadmapMutationOptions(options));
-};
+export const useInitiateRoadmap = <TError = ErrorType<NavratriError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof initiateRoadmap>>, TError,{data: BodyType<RoadmapInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof initiateRoadmap>>,
+        TError,
+        {data: BodyType<RoadmapInput>},
+        TContext
+      > => {
+      return useMutation(getInitiateRoadmapMutationOptions(options));
+    }
 
-export const getGetRoadmapOrderUrl = (orderId: string) => {
-  return `/api/roadmap/orders/${orderId}`;
-};
+export const getGetRoadmapOrderUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/roadmap/orders/${orderId}`
+}
 
 /**
  * @summary Payment status without exposing personal or birth details
  */
-export const getRoadmapOrder = async (
-  orderId: string,
-  options?: RequestInit,
-): Promise<RoadmapOrder> => {
-  return customFetch<RoadmapOrder>(getGetRoadmapOrderUrl(orderId), {
+export const getRoadmapOrder = async (orderId: string, options?: RequestInit): Promise<RoadmapOrder> => {
+
+  return customFetch<RoadmapOrder>(getGetRoadmapOrderUrl(orderId),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
 
-export const getGetRoadmapOrderQueryKey = (orderId: string) => {
-  return [`/api/roadmap/orders/${orderId}`] as const;
-};
 
-export const getGetRoadmapOrderQueryOptions = <
-  TData = Awaited<ReturnType<typeof getRoadmapOrder>>,
-  TError = ErrorType<NavratriError>,
->(
-  orderId: string,
-  options?: {
-    query?: UseQueryOptions<
-      Awaited<ReturnType<typeof getRoadmapOrder>>,
-      TError,
-      TData
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetRoadmapOrderQueryKey = (orderId: string,) => {
+    return [
+    `/api/roadmap/orders/${orderId}`
+    ] as const;
+    }
+
+
+export const getGetRoadmapOrderQueryOptions = <TData = Awaited<ReturnType<typeof getRoadmapOrder>>, TError = ErrorType<NavratriError>>(orderId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRoadmapOrder>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey =
-    queryOptions?.queryKey ?? getGetRoadmapOrderQueryKey(orderId);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRoadmapOrder>>> = ({
-    signal,
-  }) => getRoadmapOrder(orderId, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetRoadmapOrderQueryKey(orderId);
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: !!orderId,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof getRoadmapOrder>>,
-    TError,
-    TData
-  > & { queryKey: QueryKey };
-};
 
-export type GetRoadmapOrderQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getRoadmapOrder>>
->;
-export type GetRoadmapOrderQueryError = ErrorType<NavratriError>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRoadmapOrder>>> = ({ signal }) => getRoadmapOrder(orderId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(orderId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRoadmapOrder>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRoadmapOrderQueryResult = NonNullable<Awaited<ReturnType<typeof getRoadmapOrder>>>
+export type GetRoadmapOrderQueryError = ErrorType<NavratriError>
+
 
 /**
  * @summary Payment status without exposing personal or birth details
  */
 
-export function useGetRoadmapOrder<
-  TData = Awaited<ReturnType<typeof getRoadmapOrder>>,
-  TError = ErrorType<NavratriError>,
->(
-  orderId: string,
-  options?: {
-    query?: UseQueryOptions<
-      Awaited<ReturnType<typeof getRoadmapOrder>>,
-      TError,
-      TData
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetRoadmapOrderQueryOptions(orderId, options);
+export function useGetRoadmapOrder<TData = Awaited<ReturnType<typeof getRoadmapOrder>>, TError = ErrorType<NavratriError>>(
+ orderId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRoadmapOrder>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
-    queryKey: QueryKey;
-  };
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRoadmapOrderQueryOptions(orderId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+
+
+
+
+
+
+export const getSubmitRoadmapDetailsUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/roadmap/orders/${orderId}/details`
+}
+
+/**
+ * @summary Submit natal details once after verified payment
+ */
+export const submitRoadmapDetails = async (orderId: string,
+    roadmapDetailsInput: RoadmapDetailsInput, options?: RequestInit): Promise<RoadmapOrder> => {
+
+  return customFetch<RoadmapOrder>(getSubmitRoadmapDetailsUrl(orderId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      roadmapDetailsInput,)
+  }
+);}
+
+
+
+
+export const getSubmitRoadmapDetailsMutationOptions = <TError = ErrorType<NavratriError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitRoadmapDetails>>, TError,{orderId: string;data: BodyType<RoadmapDetailsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitRoadmapDetails>>, TError,{orderId: string;data: BodyType<RoadmapDetailsInput>}, TContext> => {
+
+const mutationKey = ['submitRoadmapDetails'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitRoadmapDetails>>, {orderId: string;data: BodyType<RoadmapDetailsInput>}> = (props) => {
+          const {orderId,data} = props ?? {};
+
+          return  submitRoadmapDetails(orderId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitRoadmapDetailsMutationResult = NonNullable<Awaited<ReturnType<typeof submitRoadmapDetails>>>
+    export type SubmitRoadmapDetailsMutationBody = BodyType<RoadmapDetailsInput>
+    export type SubmitRoadmapDetailsMutationError = ErrorType<NavratriError>
+
+    /**
+ * @summary Submit natal details once after verified payment
+ */
+export const useSubmitRoadmapDetails = <TError = ErrorType<NavratriError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitRoadmapDetails>>, TError,{orderId: string;data: BodyType<RoadmapDetailsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitRoadmapDetails>>,
+        TError,
+        {orderId: string;data: BodyType<RoadmapDetailsInput>},
+        TContext
+      > => {
+      return useMutation(getSubmitRoadmapDetailsMutationOptions(options));
+    }
 
 export const getGetNavratriOfferUrl = () => {
-  return `/api/navratri/offer`;
-};
+
+
+
+
+  return `/api/navratri/offer`
+}
 
 /**
  * @summary Public Navratri Circle offer without the private group link
  */
-export const getNavratriOffer = async (
-  options?: RequestInit,
-): Promise<NavratriOffer> => {
-  return customFetch<NavratriOffer>(getGetNavratriOfferUrl(), {
+export const getNavratriOffer = async ( options?: RequestInit): Promise<NavratriOffer> => {
+
+  return customFetch<NavratriOffer>(getGetNavratriOfferUrl(),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getGetNavratriOfferQueryKey = () => {
-  return [`/api/navratri/offer`] as const;
-};
+    return [
+    `/api/navratri/offer`
+    ] as const;
+    }
 
-export const getGetNavratriOfferQueryOptions = <
-  TData = Awaited<ReturnType<typeof getNavratriOffer>>,
-  TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getNavratriOffer>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetNavratriOfferQueryKey();
+export const getGetNavratriOfferQueryOptions = <TData = Awaited<ReturnType<typeof getNavratriOffer>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNavratriOffer>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
 
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof getNavratriOffer>>
-  > = ({ signal }) => getNavratriOffer({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getNavratriOffer>>,
-    TError,
-    TData
-  > & { queryKey: QueryKey };
-};
+  const queryKey =  queryOptions?.queryKey ?? getGetNavratriOfferQueryKey();
 
-export type GetNavratriOfferQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getNavratriOffer>>
->;
-export type GetNavratriOfferQueryError = ErrorType<unknown>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNavratriOffer>>> = ({ signal }) => getNavratriOffer({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNavratriOffer>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNavratriOfferQueryResult = NonNullable<Awaited<ReturnType<typeof getNavratriOffer>>>
+export type GetNavratriOfferQueryError = ErrorType<unknown>
+
 
 /**
  * @summary Public Navratri Circle offer without the private group link
  */
 
-export function useGetNavratriOffer<
-  TData = Awaited<ReturnType<typeof getNavratriOffer>>,
-  TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getNavratriOffer>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetNavratriOfferQueryOptions(options);
+export function useGetNavratriOffer<TData = Awaited<ReturnType<typeof getNavratriOffer>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNavratriOffer>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
-    queryKey: QueryKey;
-  };
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNavratriOfferQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+
+
+
+
+
 
 export const getQuoteNavratriUrl = () => {
-  return `/api/navratri/quote`;
-};
+
+
+
+
+  return `/api/navratri/quote`
+}
 
 /**
  * @summary Calculate the Navratri price and validate an optional coupon
  */
-export const quoteNavratri = async (
-  navratriCouponInput: NavratriCouponInput,
-  options?: RequestInit,
-): Promise<NavratriQuote> => {
-  return customFetch<NavratriQuote>(getQuoteNavratriUrl(), {
+export const quoteNavratri = async (navratriCouponInput: NavratriCouponInput, options?: RequestInit): Promise<NavratriQuote> => {
+
+  return customFetch<NavratriQuote>(getQuoteNavratriUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(navratriCouponInput),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      navratriCouponInput,)
+  }
+);}
 
-export const getQuoteNavratriMutationOptions = <
-  TError = ErrorType<NavratriError>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof quoteNavratri>>,
-    TError,
-    { data: BodyType<NavratriCouponInput> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof quoteNavratri>>,
-  TError,
-  { data: BodyType<NavratriCouponInput> },
-  TContext
-> => {
-  const mutationKey = ["quoteNavratri"];
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      "mutationKey" in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof quoteNavratri>>,
-    { data: BodyType<NavratriCouponInput> }
-  > = (props) => {
-    const { data } = props ?? {};
 
-    return quoteNavratri(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
+export const getQuoteNavratriMutationOptions = <TError = ErrorType<NavratriError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof quoteNavratri>>, TError,{data: BodyType<NavratriCouponInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof quoteNavratri>>, TError,{data: BodyType<NavratriCouponInput>}, TContext> => {
 
-export type QuoteNavratriMutationResult = NonNullable<
-  Awaited<ReturnType<typeof quoteNavratri>>
->;
-export type QuoteNavratriMutationBody = BodyType<NavratriCouponInput>;
-export type QuoteNavratriMutationError = ErrorType<NavratriError>;
+const mutationKey = ['quoteNavratri'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-/**
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof quoteNavratri>>, {data: BodyType<NavratriCouponInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  quoteNavratri(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QuoteNavratriMutationResult = NonNullable<Awaited<ReturnType<typeof quoteNavratri>>>
+    export type QuoteNavratriMutationBody = BodyType<NavratriCouponInput>
+    export type QuoteNavratriMutationError = ErrorType<NavratriError>
+
+    /**
  * @summary Calculate the Navratri price and validate an optional coupon
  */
-export const useQuoteNavratri = <
-  TError = ErrorType<NavratriError>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof quoteNavratri>>,
-    TError,
-    { data: BodyType<NavratriCouponInput> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationResult<
-  Awaited<ReturnType<typeof quoteNavratri>>,
-  TError,
-  { data: BodyType<NavratriCouponInput> },
-  TContext
-> => {
-  return useMutation(getQuoteNavratriMutationOptions(options));
-};
+export const useQuoteNavratri = <TError = ErrorType<NavratriError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof quoteNavratri>>, TError,{data: BodyType<NavratriCouponInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof quoteNavratri>>,
+        TError,
+        {data: BodyType<NavratriCouponInput>},
+        TContext
+      > => {
+      return useMutation(getQuoteNavratriMutationOptions(options));
+    }
 
 export const getInitiateNavratriUrl = () => {
-  return `/api/navratri/initiate`;
-};
+
+
+
+
+  return `/api/navratri/initiate`
+}
 
 /**
  * @summary Save an enrollment order and create a CCAvenue payment request
  */
-export const initiateNavratri = async (
-  navratriEnrollmentInput: NavratriEnrollmentInput,
-  options?: RequestInit,
-): Promise<NavratriPayment> => {
-  return customFetch<NavratriPayment>(getInitiateNavratriUrl(), {
+export const initiateNavratri = async (navratriEnrollmentInput: NavratriEnrollmentInput, options?: RequestInit): Promise<NavratriPayment> => {
+
+  return customFetch<NavratriPayment>(getInitiateNavratriUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(navratriEnrollmentInput),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      navratriEnrollmentInput,)
+  }
+);}
 
-export const getInitiateNavratriMutationOptions = <
-  TError = ErrorType<NavratriError>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof initiateNavratri>>,
-    TError,
-    { data: BodyType<NavratriEnrollmentInput> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof initiateNavratri>>,
-  TError,
-  { data: BodyType<NavratriEnrollmentInput> },
-  TContext
-> => {
-  const mutationKey = ["initiateNavratri"];
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      "mutationKey" in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof initiateNavratri>>,
-    { data: BodyType<NavratriEnrollmentInput> }
-  > = (props) => {
-    const { data } = props ?? {};
 
-    return initiateNavratri(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
+export const getInitiateNavratriMutationOptions = <TError = ErrorType<NavratriError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof initiateNavratri>>, TError,{data: BodyType<NavratriEnrollmentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof initiateNavratri>>, TError,{data: BodyType<NavratriEnrollmentInput>}, TContext> => {
 
-export type InitiateNavratriMutationResult = NonNullable<
-  Awaited<ReturnType<typeof initiateNavratri>>
->;
-export type InitiateNavratriMutationBody = BodyType<NavratriEnrollmentInput>;
-export type InitiateNavratriMutationError = ErrorType<NavratriError>;
+const mutationKey = ['initiateNavratri'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-/**
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof initiateNavratri>>, {data: BodyType<NavratriEnrollmentInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  initiateNavratri(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InitiateNavratriMutationResult = NonNullable<Awaited<ReturnType<typeof initiateNavratri>>>
+    export type InitiateNavratriMutationBody = BodyType<NavratriEnrollmentInput>
+    export type InitiateNavratriMutationError = ErrorType<NavratriError>
+
+    /**
  * @summary Save an enrollment order and create a CCAvenue payment request
  */
-export const useInitiateNavratri = <
-  TError = ErrorType<NavratriError>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof initiateNavratri>>,
-    TError,
-    { data: BodyType<NavratriEnrollmentInput> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationResult<
-  Awaited<ReturnType<typeof initiateNavratri>>,
-  TError,
-  { data: BodyType<NavratriEnrollmentInput> },
-  TContext
-> => {
-  return useMutation(getInitiateNavratriMutationOptions(options));
-};
+export const useInitiateNavratri = <TError = ErrorType<NavratriError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof initiateNavratri>>, TError,{data: BodyType<NavratriEnrollmentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof initiateNavratri>>,
+        TError,
+        {data: BodyType<NavratriEnrollmentInput>},
+        TContext
+      > => {
+      return useMutation(getInitiateNavratriMutationOptions(options));
+    }
 
-export const getGetNavratriEnrollmentUrl = (orderId: string) => {
-  return `/api/navratri/enrollment/${orderId}`;
-};
+export const getGetNavratriEnrollmentUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/navratri/enrollment/${orderId}`
+}
 
 /**
  * @summary Get payment status and unlock the WhatsApp invitation only after payment
  */
-export const getNavratriEnrollment = async (
-  orderId: string,
-  options?: RequestInit,
-): Promise<NavratriEnrollment> => {
-  return customFetch<NavratriEnrollment>(getGetNavratriEnrollmentUrl(orderId), {
+export const getNavratriEnrollment = async (orderId: string, options?: RequestInit): Promise<NavratriEnrollment> => {
+
+  return customFetch<NavratriEnrollment>(getGetNavratriEnrollmentUrl(orderId),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
 
-export const getGetNavratriEnrollmentQueryKey = (orderId: string) => {
-  return [`/api/navratri/enrollment/${orderId}`] as const;
-};
 
-export const getGetNavratriEnrollmentQueryOptions = <
-  TData = Awaited<ReturnType<typeof getNavratriEnrollment>>,
-  TError = ErrorType<NavratriError>,
->(
-  orderId: string,
-  options?: {
-    query?: UseQueryOptions<
-      Awaited<ReturnType<typeof getNavratriEnrollment>>,
-      TError,
-      TData
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetNavratriEnrollmentQueryKey = (orderId: string,) => {
+    return [
+    `/api/navratri/enrollment/${orderId}`
+    ] as const;
+    }
+
+
+export const getGetNavratriEnrollmentQueryOptions = <TData = Awaited<ReturnType<typeof getNavratriEnrollment>>, TError = ErrorType<NavratriError>>(orderId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNavratriEnrollment>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey =
-    queryOptions?.queryKey ?? getGetNavratriEnrollmentQueryKey(orderId);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof getNavratriEnrollment>>
-  > = ({ signal }) =>
-    getNavratriEnrollment(orderId, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetNavratriEnrollmentQueryKey(orderId);
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: !!orderId,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof getNavratriEnrollment>>,
-    TError,
-    TData
-  > & { queryKey: QueryKey };
-};
 
-export type GetNavratriEnrollmentQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getNavratriEnrollment>>
->;
-export type GetNavratriEnrollmentQueryError = ErrorType<NavratriError>;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNavratriEnrollment>>> = ({ signal }) => getNavratriEnrollment(orderId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(orderId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNavratriEnrollment>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNavratriEnrollmentQueryResult = NonNullable<Awaited<ReturnType<typeof getNavratriEnrollment>>>
+export type GetNavratriEnrollmentQueryError = ErrorType<NavratriError>
+
 
 /**
  * @summary Get payment status and unlock the WhatsApp invitation only after payment
  */
 
-export function useGetNavratriEnrollment<
-  TData = Awaited<ReturnType<typeof getNavratriEnrollment>>,
-  TError = ErrorType<NavratriError>,
->(
-  orderId: string,
-  options?: {
-    query?: UseQueryOptions<
-      Awaited<ReturnType<typeof getNavratriEnrollment>>,
-      TError,
-      TData
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetNavratriEnrollmentQueryOptions(orderId, options);
+export function useGetNavratriEnrollment<TData = Awaited<ReturnType<typeof getNavratriEnrollment>>, TError = ErrorType<NavratriError>>(
+ orderId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNavratriEnrollment>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
-    queryKey: QueryKey;
-  };
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNavratriEnrollmentQueryOptions(orderId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
+
+
+
+
+
+
 export const getHealthCheckUrl = () => {
-  return `/api/healthz`;
-};
+
+
+
+
+  return `/api/healthz`
+}
 
 /**
  * Returns server health status
  * @summary Health check
  */
-export const healthCheck = async (
-  options?: RequestInit,
-): Promise<HealthStatus> => {
-  return customFetch<HealthStatus>(getHealthCheckUrl(), {
+export const healthCheck = async ( options?: RequestInit): Promise<HealthStatus> => {
+
+  return customFetch<HealthStatus>(getHealthCheckUrl(),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getHealthCheckQueryKey = () => {
-  return [`/api/healthz`] as const;
-};
+    return [
+    `/api/healthz`
+    ] as const;
+    }
 
-export const getHealthCheckQueryOptions = <
-  TData = Awaited<ReturnType<typeof healthCheck>>,
-  TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof healthCheck>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getHealthCheckQueryKey();
+export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof healthCheck>>> = ({
-    signal,
-  }) => healthCheck({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof healthCheck>>,
-    TError,
-    TData
-  > & { queryKey: QueryKey };
-};
+  const queryKey =  queryOptions?.queryKey ?? getHealthCheckQueryKey();
 
-export type HealthCheckQueryResult = NonNullable<
-  Awaited<ReturnType<typeof healthCheck>>
->;
-export type HealthCheckQueryError = ErrorType<unknown>;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthCheck>>> = ({ signal }) => healthCheck({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
+export type HealthCheckQueryError = ErrorType<unknown>
+
 
 /**
  * @summary Health check
  */
 
-export function useHealthCheck<
-  TData = Awaited<ReturnType<typeof healthCheck>>,
-  TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof healthCheck>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getHealthCheckQueryOptions(options);
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
-    queryKey: QueryKey;
-  };
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getHealthCheckQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
   return { ...query, queryKey: queryOptions.queryKey };
 }

@@ -5,44 +5,6 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-export interface TangoOffer {
-  productId: string;
-  productName: string;
-  batch: string;
-  amountPaise: number;
-  currency: string;
-  format: string;
-  roadmapValuePaise: number;
-  referralRefundPercent: number;
-  referralRefundPaise: number;
-}
-
-export type TangoEnrollmentStatus =
-  (typeof TangoEnrollmentStatus)[keyof typeof TangoEnrollmentStatus];
-
-export const TangoEnrollmentStatus = {
-  pending: "pending",
-  paid: "paid",
-  failed: "failed",
-} as const;
-
-export interface TangoEnrollment {
-  status: TangoEnrollmentStatus;
-  productName: string;
-  amountPaise: number;
-  currency: string;
-  /** @nullable */
-  whatsappUrl: string | null;
-}
-
-export interface TangoCallbackInput {
-  /**
-   * @minLength 32
-   * @pattern ^(?:[0-9a-fA-F]{32})+$
-   */
-  encResp: string;
-}
-
 export interface RoadmapOffer {
   productId: string;
   productName: string;

@@ -82,7 +82,7 @@ export default function RoadMapSuccess() {
         <div className="mt-6 flex items-start gap-3 text-left border border-primary/25 bg-background/40 p-4">
           <Mail size={16} className="text-primary shrink-0 mt-0.5" />
           <p className="text-sm text-foreground/80 leading-relaxed">
-            Your personalised PDF will be prepared and sent to the email address you supplied.
+            Your personalised PDF will be prepared by the sisters and sent to the email address you supplied.
           </p>
         </div>
         <Link href="/" className={`${btn} mt-7 border border-primary text-primary`} data-testid="link-home">Return home</Link>

@@ -16,8 +16,6 @@ import { NavratriPromotion } from "@/components/navratri/navratri-popup";
 
 import RoadMap from "@/pages/road-map/index";
 import RoadMapSuccess from "@/pages/road-map/success";
-import TangoWithTarot from "@/pages/tango-with-tarot/index";
-import TangoSuccess from "@/pages/tango-with-tarot/success";
 
 import Home from "@/pages/home";
 import About from "@/pages/about";
@@ -78,8 +76,6 @@ function Router() {
           <Route path="/navratri/success" component={NavratriSuccess} />
           <Route path="/2027-road-map" component={RoadMap} />
           <Route path="/2027-road-map/success" component={RoadMapSuccess} />
-          <Route path="/tango-with-tarot" component={TangoWithTarot} />
-          <Route path="/tango-with-tarot/success" component={TangoSuccess} />
           <Route path="/admin/bookings" component={AdminBookings} />
           <Route path="/journal/rising-sign" component={RisingSign} />
           <Route path="/journal/elemental-magic" component={ElementalMagic} />
@@ -90,7 +86,7 @@ function Router() {
         </Switch>
       </main>
       <Footer />
-      {!location.startsWith("/navratri") && !location.startsWith("/2027-road-map") && !location.startsWith("/tango-with-tarot") && <GaneshaChat />}
+      {!location.startsWith("/navratri") && !location.startsWith("/2027-road-map") && <GaneshaChat />}
       <NavratriPromotion />
     </div>
   );

@@ -11,95 +11,6 @@ tags:
   - name: health
     description: Health operations
 paths:
-  /tango/offer:
-    get:
-      operationId: getTangoOffer
-      tags: [tango]
-      summary: January 2027 Tango with Tarot course offer without the private group link
-      responses:
-        "200":
-          description: Course and fixed price
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TangoOffer"
-  /tango/initiate:
-    post:
-      operationId: initiateTango
-      tags: [tango]
-      summary: Save enrollment details and start full-price course checkout
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/RoadmapInput"
-      responses:
-        "200":
-          description: CCAvenue handoff
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RoadmapPayment"
-        "400":
-          description: Invalid enrollment details
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NavratriError"
-        "503":
-          description: Checkout unavailable
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NavratriError"
-  /tango/enrollment/{orderId}:
-    get:
-      operationId: getTangoEnrollment
-      tags: [tango]
-      summary: Payment status with WhatsApp access only for a verified paid order
-      parameters:
-        - name: orderId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Persisted enrollment status without personal details
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TangoEnrollment"
-        "404":
-          description: Unknown enrollment
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NavratriError"
-        "503":
-          description: Status unavailable
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NavratriError"
-  /tango/response:
-    post:
-      operationId: receiveTangoPayment
-      tags: [tango]
-      summary: Verify the encrypted CCAvenue callback and redirect to course payment status
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/TangoCallbackInput"
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: "#/components/schemas/TangoCallbackInput"
-      responses:
-        "303":
-          description: Redirect to payment result without exposing private enrollment details
   /roadmap/offer:
     get:
       operationId: getRoadmapOffer
@@ -289,33 +200,6 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
-    TangoOffer:
-      type: object
-      required: [productId, productName, batch, amountPaise, currency, format, roadmapValuePaise, referralRefundPercent, referralRefundPaise]
-      properties:
-        productId: { type: string }
-        productName: { type: string }
-        batch: { type: string }
-        amountPaise: { type: integer }
-        currency: { type: string }
-        format: { type: string }
-        roadmapValuePaise: { type: integer }
-        referralRefundPercent: { type: integer }
-        referralRefundPaise: { type: integer }
-    TangoEnrollment:
-      type: object
-      required: [status, productName, amountPaise, currency, whatsappUrl]
-      properties:
-        status: { type: string, enum: [pending, paid, failed] }
-        productName: { type: string }
-        amountPaise: { type: integer }
-        currency: { type: string }
-        whatsappUrl: { type: ["string", "null"], format: uri }
-    TangoCallbackInput:
-      type: object
-      required: [encResp]
-      properties:
-        encResp: { type: string, minLength: 32, pattern: '^(?:[0-9a-fA-F]{32})+$' }
     RoadmapOffer:
       type: object
       required: [productId, productName, year, amountPaise, currency, format]

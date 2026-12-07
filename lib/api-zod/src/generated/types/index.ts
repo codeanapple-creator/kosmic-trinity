@@ -20,7 +20,3 @@ export * from './roadmapOffer';
 export * from './roadmapOrder';
 export * from './roadmapOrderStatus';
 export * from './roadmapPayment';
-export * from './tangoCallbackInput';
-export * from './tangoEnrollment';
-export * from './tangoEnrollmentStatus';
-export * from './tangoOffer';

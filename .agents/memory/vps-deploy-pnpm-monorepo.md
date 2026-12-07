@@ -33,11 +33,3 @@ For this site's Hostinger VPS, deploy from `/var/www/kosmic-trinity` using `bash
 **Why:** the user supplied nginx's active configuration and terminal output confirming two separate clones. Nginx serves the `/var/www` clone; rebuilding the `/root` clone left the live site unchanged.
 
 **How to apply:** give the full command `cd /var/www/kosmic-trinity && bash deploy.sh`. Treat nginx's active configuration as the authority if the server setup later changes. Preserve local server edits before resolving any pull conflict; do not assume a hard reset only touches the files mentioned by git's error.
-
-## Email readiness is separate from payment readiness
-
-Verify outbound SMTP connectivity on the VPS when diagnosing payment-email failures; do not assume configured Gmail credentials establish a working mail transport.
-
-**Why:** payment processing reached its confirmation step while the Gmail check timed out despite both credentials being present. Separate TCP checks could not reach Gmail on either port 465 or 587.
-
-**How to apply:** distinguish connection timeouts from rejected authentication. Check local/provider network restrictions rather than rotating passwords or asking for another payment. Do not assume Hostinger permanently blocks SMTP: the exact network restriction was not established. Once delivery works, resend confirmation for the existing paid booking.

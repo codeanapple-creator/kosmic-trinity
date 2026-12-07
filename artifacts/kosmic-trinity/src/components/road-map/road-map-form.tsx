@@ -150,7 +150,7 @@ export function RoadMapForm() {
       </button>
       <p className="text-[11px] text-muted-foreground text-center leading-relaxed flex items-start justify-center gap-1.5">
         <Lock size={11} className="mt-0.5 shrink-0" />
-        <span>Paid securely on CCAvenue ({offer.currency}). Your birth details are saved with your order, and your PDF is prepared personally.</span>
+        <span>Paid securely on CCAvenue ({offer.currency}). Your birth details are saved with your order, and the sisters prepare your PDF personally.</span>
       </p>
     </form>
   );

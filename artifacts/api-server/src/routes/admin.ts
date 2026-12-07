@@ -5,7 +5,6 @@ import { eq, desc } from 'drizzle-orm';
 import { createCalendarEvent, updateCalendarEvent } from '../googleCalendar.js';
 import { sendBookingConfirmedEmail } from '../mailer.js';
 import { sendRoadmapConfirmation } from '../roadmapMailer.js';
-import { sendTangoConfirmation } from '../tangoMailer.js';
 
 const router = Router();
 
@@ -65,8 +64,8 @@ router.put('/admin/bookings/:bookingId/session', async (req, res) => {
       .from(bookingsTable)
       .where(eq(bookingsTable.bookingId, req.params.bookingId));
     if (!booking) { res.status(404).json({ error: 'Not found' }); return; }
-    if (/^(RM27|TW27)-/.test(booking.orderId)) {
-      res.status(409).json({ error: 'This program does not require an individual calendar appointment.' }); return;
+    if (booking.orderId.startsWith('RM27-')) {
+      res.status(409).json({ error: 'Road Map PDF orders do not require a calendar appointment.' }); return;
     }
 
     const date = new Date(sessionDate);
@@ -132,8 +131,8 @@ router.post('/admin/bookings/:bookingId/retry-calendar', async (req, res) => {
   try {
     const [booking] = await db.select().from(bookingsTable).where(eq(bookingsTable.bookingId, req.params.bookingId));
     if (!booking) { res.status(404).json({ error: 'Not found' }); return; }
-    if (/^(RM27|TW27)-/.test(booking.orderId)) {
-      res.status(409).json({ error: 'This program does not require an individual calendar appointment.' }); return;
+    if (booking.orderId.startsWith('RM27-')) {
+      res.status(409).json({ error: 'Road Map PDF orders do not require a calendar appointment.' }); return;
     }
     if (!booking.dateOfBirth) { res.status(400).json({ error: 'Birth details not yet submitted' }); return; }
 
@@ -182,12 +181,11 @@ router.post('/admin/bookings/:bookingId/resend-email', async (req, res) => {
   try {
     const [booking] = await db.select().from(bookingsTable).where(eq(bookingsTable.bookingId, req.params.bookingId));
     if (!booking) { res.status(404).json({ error: 'Not found' }); return; }
-    if (/^(RM27|TW27)-/.test(booking.orderId)) {
+    if (booking.orderId.startsWith('RM27-')) {
       if (booking.paymentStatus !== 'SUCCESS') {
         res.status(409).json({ error: 'Payment must be confirmed before sending a receipt.' }); return;
       }
-      const sendConfirmation = booking.orderId.startsWith('TW27-') ? sendTangoConfirmation : sendRoadmapConfirmation;
-      await sendConfirmation({
+      await sendRoadmapConfirmation({
         clientName: booking.customerName, clientEmail: booking.customerEmail,
         orderId: booking.orderId, dateOfBirth: booking.dateOfBirth || '',
         birthTime: booking.birthTime || '', birthPlace: booking.birthPlace || '',

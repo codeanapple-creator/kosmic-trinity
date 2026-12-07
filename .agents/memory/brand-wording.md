@@ -1,6 +1,6 @@
 ---
 name: Brand wording
-description: User's restrictions on Vedic and three sisters wording in website copy.
+description: User's restriction on the word Vedic in website copy and sharing metadata.
 ---
 
 Do not use “Vedic” anywhere on the Kosmic Trinity website, including astrology descriptions, chatbot copy, page text and shared-link metadata. Use “Astrology” rather than “Vedic Astrology” in the brand's link previews.
@@ -8,9 +8,3 @@ Do not use “Vedic” anywhere on the Kosmic Trinity website, including astrolo
 **Why:** the user explicitly requested removing the word from the entire website after seeing it in shared-link previews.
 
 **How to apply:** preserve this restriction when writing new copy or updating titles, descriptions, Open Graph and Twitter card metadata.
-
-Do not describe Kosmic Trinity as “three sisters” or refer to “the sisters” in website copy.
-
-**Why:** the user requested removing “three sisters” text.
-
-**How to apply:** use Kosmic Trinity or neutral wording in descriptions of the brand and its offerings.

@@ -63,13 +63,13 @@ export default function About() {
             {/* Story Text */}
             <div className="lg:col-span-7 space-y-6">
               <p className="text-muted-foreground leading-relaxed text-base font-light">
-                Born in Prayagraj, Uttar Pradesh, India — a place where three rivers, Ganga, Yamuna, and the mythical Saraswati meet at the sacred Triveni Sangam, we have not just witnessed or dipped our bodies in this confluence… we have felt it in our bones. We have lived this confluence in our lives, our family, and in our value system.
+                Born in Prayagraj, Uttar Pradesh, India — a place where three rivers, Ganga, Yamuna, and the mythical Saraswati meet at the sacred Triveni Sangam, we three sisters have not just witnessed or dipped our bodies in this confluence… we have felt it in our bones. We have lived this confluence in our lives, our family, and in our value system.
               </p>
               <p className="text-muted-foreground leading-relaxed text-base font-light">
                 The idea that three distinct currents can flow together and create something far more powerful than their individual paths, is exactly how three of us chose different paths in life and yet remain intertwined at the core.
               </p>
               <p className="text-muted-foreground leading-relaxed text-base font-light">
-                Three very different inclinations.<br />
+                Three sisters. Three very different inclinations.<br />
                 One drawn to the unseen patterns of the psyche and spirit.<br />
                 One rooted in the world of value, money-energy, and the cyclic flow of wealth.<br />
                 One immersed in art, aesthetics, and creative expression.

@@ -167,7 +167,7 @@ export default function Home() {
                     thekosmictrinity is built on the belief that the ancient philosophy of Dharma, Artha, and Kaam holds the most profound map of a human life. We use ancient knowledge not for prediction, but for understanding the soul map and gaining clarity.
                   </p>
                   <p className="text-muted-foreground leading-relaxed mt-4">
-                    Every offering is an invitation to understand your unique blueprint - the purpose you chose, the patterns you carry, and the life you are meant to build.
+                    Guided by three sisters, every offering is an invitation to understand your unique blueprint - the purpose you chose, the patterns you carry, and the life you are meant to build.
                   </p>
                 </div>
               </div>

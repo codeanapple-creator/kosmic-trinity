@@ -47,7 +47,7 @@ export default function RoadMap() {
             ))}
           </ol>
 
-          <p className="mt-6 text-xs uppercase tracking-[0.25em] text-muted-foreground">Personalised PDF &middot; Rs 1</p>
+          <p className="mt-6 text-xs uppercase tracking-[0.25em] text-muted-foreground">Personalised PDF &middot; Rs 3,500</p>
         </div>
 
         <div className="lg:sticky lg:top-32 self-start animate-in fade-in slide-in-from-bottom-6 duration-700 delay-150 fill-mode-both">

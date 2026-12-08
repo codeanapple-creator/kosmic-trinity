@@ -4,7 +4,7 @@ export const ROADMAP = {
   productId: 'roadmap-2027',
   productName: 'The 2027 Road Map',
   year: 2027,
-  amountPaise: 100,
+  amountPaise: 350000,
   currency: 'INR',
   format: 'Personalised PDF',
 } as const;
@@ -32,8 +32,8 @@ export function validateRoadmapPayment(
     params.get('merchant_param2') !== 'roadmap' ||
     params.get('merchant_param4') !== merchantId ||
     (params.has('merchant_id') && params.get('merchant_id') !== merchantId) ||
-    // Honour the price saved on older ₹3,500 orders already at the gateway.
-    ![ROADMAP.amountPaise, 350000].includes(order.amountPaise) ||
+    // Honour the price saved on older ₹1 test orders already at the gateway.
+    ![ROADMAP.amountPaise, 100].includes(order.amountPaise) ||
     order.currency !== ROADMAP.currency ||
     params.get('currency') !== order.currency ||
     paymentAmountPaise(params.get('amount') || '') !== order.amountPaise

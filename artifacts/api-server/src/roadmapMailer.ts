@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { ROADMAP_DETAILS_FORM_URL } from './roadmapOffer.js';
 
 export interface RoadmapReceipt {
   clientName: string;
@@ -23,10 +24,9 @@ export async function sendRoadmapConfirmation(receipt: RoadmapReceipt) {
     style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2,
   }).format(receipt.amountPaise / 100);
   const complete = !!(receipt.dateOfBirth && receipt.birthTime && receipt.birthPlace);
-  const formUrl = `${(process.env.SITE_URL || 'https://kosmictrinity.in').replace(/\/$/, '')}/2027-road-map/success?ref=${encodeURIComponent(receipt.orderId)}`;
   const nextStep = complete
     ? 'We have saved your name and birth details. Your personalised Astrology + Tarot PDF will be prepared and sent to the email you provided.'
-    : `Please complete your name, date of birth, birth time and birthplace using this private form:\n${formUrl}\n\nYou have already paid. Do not pay again. Keep this link private. Your personalised PDF can be prepared once we receive your details.`;
+    : `Please fill in your name, date of birth, birth time and birthplace using this Google Form:\n${ROADMAP_DETAILS_FORM_URL}\n\nYou have already paid. Do not pay again. Your personalised PDF will be prepared once we receive your form response.`;
   // Plain text deliberately avoids rendering user-supplied markup.
   const results = await Promise.allSettled([
     transport.sendMail({

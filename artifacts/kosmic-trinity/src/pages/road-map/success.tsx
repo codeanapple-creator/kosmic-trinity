@@ -1,9 +1,8 @@
 import { Link, useSearch } from "wouter";
-import { CheckCircle2, Clock, XCircle, RefreshCw, AlertTriangle, Mail } from "lucide-react";
+import { CheckCircle2, Clock, XCircle, RefreshCw, AlertTriangle, Mail, ExternalLink } from "lucide-react";
 import { useGetRoadmapOrder, getGetRoadmapOrderQueryKey } from "@workspace/api-client-react";
 import { errorMessage, formatRupees, isNotFound } from "@/lib/navratri";
 import { isValidRef } from "@/lib/roadmap";
-import { RoadMapDetailsForm } from "@/components/road-map/road-map-form";
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
@@ -78,17 +77,39 @@ export default function RoadMapSuccess() {
         <p className="text-[10px] uppercase tracking-[0.3em] text-primary mt-5" data-testid="status-payment">Payment confirmed</p>
         <h1 className="font-serif text-3xl mt-2">Your Road Map is booked</h1>
         <p className="text-foreground/80 mt-4 text-sm leading-relaxed" data-testid="text-paid-message">
-          We received {formatRupees(data.amountPaise)} for {data.productName}. {data.detailsSubmitted ? "Your name and birth details are saved." : "Please complete your name and birth details below."}
+          We received {formatRupees(data.amountPaise)} for {data.productName}. {data.detailsSubmitted ? "Your name and birth details are saved." : "Please fill in your name and birth details using the form below."}
         </p>
+        {!data.detailsSubmitted && data.detailsFormUrl && (
+          <div className="mt-6 border border-primary/40 bg-primary/10 p-5 text-left space-y-4" data-testid="card-roadmap-google-form">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.25em] text-primary">Next step</p>
+              <h2 className="font-serif text-xl mt-1">Fill in your birth details</h2>
+              <p className="text-sm text-foreground/80 mt-2 leading-relaxed">
+                You have already paid. Open the form to share your name, date of birth, birth time and place of birth so the sisters can prepare your personalised PDF.
+              </p>
+            </div>
+            <a
+              href={data.detailsFormUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="link-roadmap-google-form"
+              className={`${btn} w-full py-4 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors`}
+            >
+              Open details form <ExternalLink size={14} />
+            </a>
+            <p className="text-[11px] text-muted-foreground">
+              Payment reference: <span className="text-foreground/90 font-mono" data-testid="text-roadmap-ref">{ref}</span>
+            </p>
+          </div>
+        )}
         <div className="mt-6 flex items-start gap-3 text-left border border-primary/25 bg-background/40 p-4">
           <Mail size={16} className="text-primary shrink-0 mt-0.5" />
           <p className="text-sm text-foreground/80 leading-relaxed">
             {data.detailsSubmitted
               ? "Your personalised PDF will be prepared by the sisters and sent to the email address you supplied."
-              : "A private form link is also included in your payment confirmation email, so you can finish later without paying again."}
+              : "We have also sent this form link to your email address so you can complete it anytime without paying again."}
           </p>
         </div>
-        {!data.detailsSubmitted && <RoadMapDetailsForm key={ref} orderId={ref} />}
         {data.detailsSubmitted && <p className="mt-6 text-primary" role="status" data-testid="text-roadmap-details-saved">Details received. Thank you!</p>}
         <Link href="/" className={`${btn} mt-7 border border-primary text-primary`} data-testid="link-home">Return home</Link>
       </Shell>

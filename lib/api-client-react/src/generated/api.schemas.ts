@@ -57,6 +57,8 @@ export const RoadmapOrderStatus = {
 export interface RoadmapOrder {
   status: RoadmapOrderStatus;
   detailsSubmitted: boolean;
+  /** @nullable */
+  detailsFormUrl: string | null;
   productName: string;
   amountPaise: number;
   currency: string;
@@ -138,3 +140,4 @@ export interface NavratriError {
 export interface HealthStatus {
   status: string;
 }
+

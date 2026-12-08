@@ -283,10 +283,11 @@ components:
         currency: { type: string }
     RoadmapOrder:
       type: object
-      required: [status, productName, amountPaise, currency, detailsSubmitted]
+      required: [status, productName, amountPaise, currency, detailsSubmitted, detailsFormUrl]
       properties:
         status: { type: string, enum: [pending, paid, failed] }
         detailsSubmitted: { type: boolean }
+        detailsFormUrl: { type: [string, "null"] }
         productName: { type: string }
         amountPaise: { type: integer }
         currency: { type: string }

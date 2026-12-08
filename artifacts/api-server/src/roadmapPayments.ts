@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import { db, ordersTable, bookingsTable } from '@workspace/db';
 import type { RoadmapInput, RoadmapDetailsInput } from '@workspace/api-zod';
-import { ROADMAP, ROADMAP_ORDER_PATTERN, validateRoadmapPayment } from './roadmapOffer.js';
+import { ROADMAP, ROADMAP_DETAILS_FORM_URL, ROADMAP_ORDER_PATTERN, validateRoadmapPayment } from './roadmapOffer.js';
 import { sendRoadmapConfirmation } from './roadmapMailer.js';
 import { logger } from './lib/logger.js';
 
@@ -20,6 +20,7 @@ export function roadmapOrderResponse(order: { status: string; amountPaise: numbe
     status: order.status === 'paid' ? 'paid' as const : order.status === 'created' ? 'pending' as const : 'failed' as const,
     productName: ROADMAP.productName, amountPaise: order.amountPaise, currency: order.currency,
     detailsSubmitted: order.status === 'paid' && detailsSubmitted,
+    detailsFormUrl: order.status === 'paid' ? ROADMAP_DETAILS_FORM_URL : null,
   };
 }
 

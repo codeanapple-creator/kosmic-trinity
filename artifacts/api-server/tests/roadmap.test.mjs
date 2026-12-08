@@ -8,7 +8,7 @@ import roadmapRouter from '../src/routes/roadmap.ts';
 import { InitiateRoadmapBody } from '@workspace/api-zod';
 import { eq, inArray } from 'drizzle-orm';
 import { db, pool, ordersTable, bookingsTable } from '@workspace/db';
-import { ROADMAP, validRoadmapBirthDate, validateRoadmapPayment } from '../src/roadmapOffer.ts';
+import { ROADMAP, ROADMAP_DETAILS_FORM_URL, validRoadmapBirthDate, validateRoadmapPayment } from '../src/roadmapOffer.ts';
 import {
   createRoadmapOrder, settleRoadmapPayment, roadmapOrderFilter, roadmapOrderResponse,
   saveRoadmapDetails, roadmapHasDetails,
@@ -85,7 +85,8 @@ test('email-only checkout reserves the fixed ₹3,500 price without collecting n
 test('public status contains no personal or birth details and never fakes payment', async () => {
   const id = await create();
   assert.deepEqual(roadmapOrderResponse(await order(id)), {
-    status: 'pending', productName: ROADMAP.productName, amountPaise: 350000, currency: 'INR', detailsSubmitted: false,
+    status: 'pending', productName: ROADMAP.productName, amountPaise: 350000, currency: 'INR',
+    detailsSubmitted: false, detailsFormUrl: null,
   });
 });
 
@@ -187,8 +188,9 @@ test('paid customers submit details once; retries and concurrent submissions nev
   assert.equal(saved.sessionDate, null);
   assert.equal(saved.googleCalendarEventId, null);
   const response = roadmapOrderResponse(await order(id), roadmapHasDetails(saved));
-  assert.deepEqual(Object.keys(response).sort(), ['amountPaise', 'currency', 'detailsSubmitted', 'productName', 'status'].sort());
+  assert.deepEqual(Object.keys(response).sort(), ['amountPaise', 'currency', 'detailsFormUrl', 'detailsSubmitted', 'productName', 'status'].sort());
   assert.equal(response.detailsSubmitted, true);
+  assert.equal(response.detailsFormUrl, ROADMAP_DETAILS_FORM_URL);
   await saveRoadmapDetails(id, { ...customer, clientName: 'Overwritten name', birthPlace: 'Changed' }, notify);
   assert.equal((await booking(id)).birthPlace, customer.birthPlace);
   assert.equal(receipts.length, 1);
@@ -232,18 +234,21 @@ test('HTTP form is payment-gated, validates details and shows persisted completi
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   try {
+    assert.equal((await (await fetch(`${base}/${id}`)).json()).detailsFormUrl, null);
     assert.equal((await submit(customer)).status, 409);
     assert.equal(messages.length, 0);
     await settleRoadmapPayment(callback(id), merchant);
     if (messages.length) {
       assert.equal(messages.length, 2);
-      assert.match(messages[0].text, new RegExp(`/2027-road-map/success\\?ref=${id}`));
+      assert.equal(messages[0].text.includes(ROADMAP_DETAILS_FORM_URL), true);
       assert.match(messages[0].text, /You have already paid/);
       assert.equal(messages[1].to, 'kosmictrinity@gmail.com');
       assert.match(messages[1].text, /Awaiting the customer's name and birth details/);
     }
     messages.length = 0;
-    assert.equal((await (await fetch(`${base}/${id}`)).json()).detailsSubmitted, false);
+    const paidOrder = await (await fetch(`${base}/${id}`)).json();
+    assert.equal(paidOrder.detailsSubmitted, false);
+    assert.equal(paidOrder.detailsFormUrl, ROADMAP_DETAILS_FORM_URL);
     for (const bad of [
       { dateOfBirth: '2027-01-01' }, { dateOfBirth: '1993-02-29' },
       { birthTime: '25:00' }, { clientName: '  ' }, { birthPlace: '  ' },

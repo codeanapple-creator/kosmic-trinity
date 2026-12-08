@@ -9,6 +9,9 @@ export const ROADMAP = {
   format: 'Personalised PDF',
 } as const;
 export const ROADMAP_ORDER_PATTERN = /^RM27-[a-f0-9]{24}$/;
+export const ROADMAP_DETAILS_FORM_URL =
+  process.env.ROADMAP_DETAILS_FORM_URL?.trim() ||
+  'https://docs.google.com/forms/d/e/1FAIpQLScu5qEkul784d1Hwkeh_P1hGmJ4eNF26p1O8chPzl1Fqt-rRA/viewform?usp=publish-editor';
 
 export function validRoadmapBirthDate(value: string, now = new Date()): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;

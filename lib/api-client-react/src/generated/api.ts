@@ -117,6 +117,13 @@ export function useGetRoadmapOffer<TData = Awaited<ReturnType<typeof getRoadmapO
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+
+
+
+
+
+
 export const getInitiateRoadmapUrl = () => {
 
 
@@ -704,3 +711,10 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+
+
+
+
+
+

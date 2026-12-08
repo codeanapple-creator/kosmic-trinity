@@ -10,6 +10,8 @@ import type { RoadmapOrderStatus } from './roadmapOrderStatus';
 export interface RoadmapOrder {
   status: RoadmapOrderStatus;
   detailsSubmitted: boolean;
+  /** @nullable */
+  detailsFormUrl: string | null;
   productName: string;
   amountPaise: number;
   currency: string;

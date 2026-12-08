@@ -52,6 +52,7 @@ export const GetRoadmapOrderParams = zod.object({
 export const GetRoadmapOrderResponse = zod.object({
   "status": zod.enum(['pending', 'paid', 'failed']),
   "detailsSubmitted": zod.boolean(),
+  "detailsFormUrl": zod.string().nullable(),
   "productName": zod.string(),
   "amountPaise": zod.number(),
   "currency": zod.string()
@@ -85,6 +86,7 @@ export const SubmitRoadmapDetailsBody = zod.object({
 export const SubmitRoadmapDetailsResponse = zod.object({
   "status": zod.enum(['pending', 'paid', 'failed']),
   "detailsSubmitted": zod.boolean(),
+  "detailsFormUrl": zod.string().nullable(),
   "productName": zod.string(),
   "amountPaise": zod.number(),
   "currency": zod.string()
@@ -181,3 +183,5 @@ export const GetNavratriEnrollmentResponse = zod.object({
 export const HealthCheckResponse = zod.object({
   "status": zod.string()
 })
+
+

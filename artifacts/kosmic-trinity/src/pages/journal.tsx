@@ -1,6 +1,13 @@
-import { MotionSection, FadeIn } from "@/components/ui/motion-section";
-import { Link } from "wouter";
-import { BookOpen, FileText, ArrowRight } from "lucide-react";
+import { MotionSection } from "@/components/ui/motion-section";
+import { Link, useSearch } from "wouter";
+import { BookOpen, FileText, ArrowRight, AlertTriangle } from "lucide-react";
+import { TangoCheckoutForm } from "@/components/journal/tango-checkout-form";
+
+const RETURN_ERRORS: Record<string, string> = {
+  cancelled: "Your payment was cancelled before it completed. You have not been charged — you can try again whenever you are ready.",
+  payment_failed: "The payment did not go through. Please try again or contact us if any amount was deducted.",
+  verification_failed: "We could not verify the payment response from the gateway. If an amount was deducted, please contact us before paying again.",
+};
 
 const blogs = [
   {
@@ -37,6 +44,9 @@ const blogs = [
 ];
 
 export default function Journal() {
+  const err = new URLSearchParams(useSearch()).get("error") ?? "";
+  const errMsg = err ? RETURN_ERRORS[err] ?? RETURN_ERRORS.payment_failed : "";
+
   return (
     <div className="w-full pt-32 pb-24 relative min-h-screen">
       <div className="star-bg" />
@@ -49,6 +59,12 @@ export default function Journal() {
 
         {/* Let's Tango with Intuition - Course */}
         <MotionSection delay={0.05} className="mb-12">
+          {errMsg && (
+            <div className="mb-5 flex gap-3 border border-red-500/30 bg-red-900/20 p-4 rounded text-sm text-red-200" role="alert" data-testid="text-tango-return-error">
+              <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+              <p>{errMsg}</p>
+            </div>
+          )}
           <div className="bg-card/30 backdrop-blur border border-border p-8 md:p-12 rounded glow-hover relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full" />
             <div className="flex items-start justify-between gap-4 mb-2 flex-wrap">
@@ -59,22 +75,12 @@ export default function Journal() {
             <p className="text-muted-foreground leading-relaxed mb-6 font-light">
               Learn to access your own intuitive intelligence and read cards beyond the obvious meanings. Learning this art will not only help you reveal your own purpose - it will also equip you to serve others in finding theirs. Taught as personalised 1:1 coaching. Full course details in the attached brochure.
             </p>
-            <div className="flex flex-wrap gap-3 mb-6">
+            <div className="flex flex-wrap gap-3 mb-2">
               <span className="px-3 py-1 bg-secondary text-xs rounded border border-primary/20 text-primary">Intuitive Mastery</span>
               <span className="px-3 py-1 bg-secondary text-xs rounded border border-primary/20 text-primary">1:1 Coaching</span>
               <span className="px-3 py-1 bg-secondary text-xs rounded border border-primary/20 text-primary">Intuitive Intelligence</span>
             </div>
-            <div className="flex items-center justify-between flex-wrap gap-4">
-              <p className="text-primary font-serif text-lg">Rs. 25,000 &nbsp;·&nbsp; $250 &nbsp;·&nbsp; €250</p>
-              <a
-                href="https://wa.me/4915213716342?text=Hi%2C%20I%27d%20like%20to%20know%20more%20about%20Let%27s%20Tango%20with%20Intuition"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-2 bg-primary text-primary-foreground font-serif tracking-wider uppercase text-xs rounded hover:bg-primary/90 transition-colors"
-              >
-                Enquire to Join <ArrowRight size={12} />
-              </a>
-            </div>
+            <TangoCheckoutForm />
           </div>
         </MotionSection>
 

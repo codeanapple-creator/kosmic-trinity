@@ -32,7 +32,11 @@ import type {
   RoadmapInput,
   RoadmapOffer,
   RoadmapOrder,
-  RoadmapPayment
+  RoadmapPayment,
+  TangoEnrollment,
+  TangoEnrollmentInput,
+  TangoOffer,
+  TangoPayment
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -44,6 +48,231 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
+
+export const getGetTangoOfferUrl = () => {
+
+
+
+
+  return `/api/tango/offer`
+}
+
+/**
+ * @summary Public Let's Tango with Intuition course offer without the private WhatsApp link
+ */
+export const getTangoOffer = async ( options?: RequestInit): Promise<TangoOffer> => {
+
+  return customFetch<TangoOffer>(getGetTangoOfferUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTangoOfferQueryKey = () => {
+    return [
+    `/api/tango/offer`
+    ] as const;
+    }
+
+
+export const getGetTangoOfferQueryOptions = <TData = Awaited<ReturnType<typeof getTangoOffer>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTangoOffer>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTangoOfferQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTangoOffer>>> = ({ signal }) => getTangoOffer({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTangoOffer>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetTangoOfferQueryResult = NonNullable<Awaited<ReturnType<typeof getTangoOffer>>>
+export type GetTangoOfferQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Public Let's Tango with Intuition course offer without the private WhatsApp link
+ */
+
+export function useGetTangoOffer<TData = Awaited<ReturnType<typeof getTangoOffer>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTangoOffer>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetTangoOfferQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getInitiateTangoUrl = () => {
+
+
+
+
+  return `/api/tango/initiate`
+}
+
+/**
+ * @summary Save a course enrollment order and create a CCAvenue payment request
+ */
+export const initiateTango = async (tangoEnrollmentInput: TangoEnrollmentInput, options?: RequestInit): Promise<TangoPayment> => {
+
+  return customFetch<TangoPayment>(getInitiateTangoUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      tangoEnrollmentInput,)
+  }
+);}
+
+
+
+
+export const getInitiateTangoMutationOptions = <TError = ErrorType<NavratriError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof initiateTango>>, TError,{data: BodyType<TangoEnrollmentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof initiateTango>>, TError,{data: BodyType<TangoEnrollmentInput>}, TContext> => {
+
+const mutationKey = ['initiateTango'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof initiateTango>>, {data: BodyType<TangoEnrollmentInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  initiateTango(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InitiateTangoMutationResult = NonNullable<Awaited<ReturnType<typeof initiateTango>>>
+    export type InitiateTangoMutationBody = BodyType<TangoEnrollmentInput>
+    export type InitiateTangoMutationError = ErrorType<NavratriError>
+
+    /**
+ * @summary Save a course enrollment order and create a CCAvenue payment request
+ */
+export const useInitiateTango = <TError = ErrorType<NavratriError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof initiateTango>>, TError,{data: BodyType<TangoEnrollmentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof initiateTango>>,
+        TError,
+        {data: BodyType<TangoEnrollmentInput>},
+        TContext
+      > => {
+      return useMutation(getInitiateTangoMutationOptions(options));
+    }
+
+export const getGetTangoEnrollmentUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/tango/enrollment/${orderId}`
+}
+
+/**
+ * @summary Get payment status and unlock the WhatsApp group invite only after payment
+ */
+export const getTangoEnrollment = async (orderId: string, options?: RequestInit): Promise<TangoEnrollment> => {
+
+  return customFetch<TangoEnrollment>(getGetTangoEnrollmentUrl(orderId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTangoEnrollmentQueryKey = (orderId: string,) => {
+    return [
+    `/api/tango/enrollment/${orderId}`
+    ] as const;
+    }
+
+
+export const getGetTangoEnrollmentQueryOptions = <TData = Awaited<ReturnType<typeof getTangoEnrollment>>, TError = ErrorType<NavratriError>>(orderId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTangoEnrollment>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTangoEnrollmentQueryKey(orderId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTangoEnrollment>>> = ({ signal }) => getTangoEnrollment(orderId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(orderId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTangoEnrollment>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetTangoEnrollmentQueryResult = NonNullable<Awaited<ReturnType<typeof getTangoEnrollment>>>
+export type GetTangoEnrollmentQueryError = ErrorType<NavratriError>
+
+
+/**
+ * @summary Get payment status and unlock the WhatsApp group invite only after payment
+ */
+
+export function useGetTangoEnrollment<TData = Awaited<ReturnType<typeof getTangoEnrollment>>, TError = ErrorType<NavratriError>>(
+ orderId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTangoEnrollment>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetTangoEnrollmentQueryOptions(orderId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
 
 
 

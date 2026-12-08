@@ -5,6 +5,55 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface TangoOffer {
+  productId: string;
+  productName: string;
+  amountPaise: number;
+  currency: string;
+}
+
+export interface TangoEnrollmentInput {
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  clientName: string;
+  /** @maxLength 254 */
+  clientEmail: string;
+  /**
+     * @minLength 6
+     * @maxLength 30
+     */
+  clientPhone: string;
+}
+
+export interface TangoPayment {
+  encryptedData: string;
+  accessCode: string;
+  ccavenueUrl: string;
+  orderId: string;
+  amountPaise: number;
+  currency: string;
+}
+
+export type TangoEnrollmentStatus = typeof TangoEnrollmentStatus[keyof typeof TangoEnrollmentStatus];
+
+
+export const TangoEnrollmentStatus = {
+  pending: 'pending',
+  paid: 'paid',
+  failed: 'failed',
+} as const;
+
+export interface TangoEnrollment {
+  status: TangoEnrollmentStatus;
+  productName: string;
+  amountPaise: number;
+  currency: string;
+  /** @nullable */
+  whatsappUrl: string | null;
+}
+
 export interface RoadmapOffer {
   productId: string;
   productName: string;

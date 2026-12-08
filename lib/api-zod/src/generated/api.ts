@@ -9,6 +9,62 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Public Let's Tango with Intuition course offer without the private WhatsApp link
+ */
+export const GetTangoOfferResponse = zod.object({
+  "productId": zod.string(),
+  "productName": zod.string(),
+  "amountPaise": zod.number(),
+  "currency": zod.string()
+})
+
+
+/**
+ * @summary Save a course enrollment order and create a CCAvenue payment request
+ */
+export const initiateTangoBodyClientNameMin = 2;
+export const initiateTangoBodyClientNameMax = 100;
+
+export const initiateTangoBodyClientEmailMax = 254;
+
+export const initiateTangoBodyClientPhoneMin = 6;
+export const initiateTangoBodyClientPhoneMax = 30;
+
+
+
+export const InitiateTangoBody = zod.object({
+  "clientName": zod.string().min(initiateTangoBodyClientNameMin).max(initiateTangoBodyClientNameMax),
+  "clientEmail": zod.string().email().max(initiateTangoBodyClientEmailMax),
+  "clientPhone": zod.string().min(initiateTangoBodyClientPhoneMin).max(initiateTangoBodyClientPhoneMax)
+})
+
+export const InitiateTangoResponse = zod.object({
+  "encryptedData": zod.string(),
+  "accessCode": zod.string(),
+  "ccavenueUrl": zod.string(),
+  "orderId": zod.string(),
+  "amountPaise": zod.number(),
+  "currency": zod.string()
+})
+
+
+/**
+ * @summary Get payment status and unlock the WhatsApp group invite only after payment
+ */
+export const GetTangoEnrollmentParams = zod.object({
+  "orderId": zod.coerce.string()
+})
+
+export const GetTangoEnrollmentResponse = zod.object({
+  "status": zod.enum(['pending', 'paid', 'failed']),
+  "productName": zod.string(),
+  "amountPaise": zod.number(),
+  "currency": zod.string(),
+  "whatsappUrl": zod.string().nullable()
+})
+
+
+/**
  * @summary The personalised 2027 Road Map PDF offer
  */
 export const GetRoadmapOfferResponse = zod.object({

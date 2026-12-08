@@ -8,6 +8,7 @@ import ccavenueRouter from "./ccavenue.js";
 import adminRouter from "./admin.js";
 import navratriRouter from "./navratri.js";
 import roadmapRouter from "./roadmap.js";
+import tangoRouter from "./tango.js";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(ccavenueRouter);
 router.use(adminRouter);
 router.use(navratriRouter);
 router.use(roadmapRouter);
+router.use(tangoRouter);
 
 export default router;

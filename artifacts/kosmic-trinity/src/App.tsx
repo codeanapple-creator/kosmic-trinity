@@ -24,6 +24,7 @@ import Artha from "@/pages/artha";
 import Kaam from "@/pages/kaam";
 import Storefront from "@/pages/storefront";
 import Journal from "@/pages/journal";
+import JournalSuccess from "@/pages/journal-success";
 import Abhivyakti from "@/pages/abhivyakti";
 import Triveni from "@/pages/triveni";
 import Disclaimer from "@/pages/disclaimer";
@@ -64,6 +65,7 @@ function Router() {
           <Route path="/kaam" component={Kaam} />
           <Route path="/storefront" component={Storefront} />
           <Route path="/journal" component={Journal} />
+          <Route path="/journal/success" component={JournalSuccess} />
           <Route path="/abhivyakti" component={Abhivyakti} />
           <Route path="/triveni" component={Triveni} />
           <Route path="/disclaimer" component={Disclaimer} />

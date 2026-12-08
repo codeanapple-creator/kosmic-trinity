@@ -3,7 +3,7 @@ name: The 2027 Road Map
 description: Product intent and fulfillment boundaries for the personalised annual Astrology + Tarot PDF.
 ---
 
-The 2027 Road Map is a personalised Astrology + Tarot PDF. Its price is ₹3,500 and the user requested that name, date of birth, birth time and birthplace be collected only after payment.
+The 2027 Road Map is a personalised Astrology + Tarot PDF. Regular price is ₹3,500 (currently set to ₹1 for live payment testing) and the user requested that name, date of birth, birth time and birthplace be collected only after payment.
 
 **Why:** this is an individual written guide about 2027 themes, priorities, energy drains, opportunities, challenges, red flags and practical action—not a live appointment or group circle.
 
